@@ -528,12 +528,29 @@ a.easy-lang-switch__pill:hover .easy-lang-switch__opt:not(.is-current) { backgro
 .easy-header__menu a:hover { border-bottom-color: var(--easy-line); }
 .easy-header__menu a[aria-current="page"] { border-bottom-color: var(--easy-accent); }
 @media (max-width: 736px) {
-  /* Name and language switch share the first line (a long name wraps beside
-     the switch, which stays top right); the menu goes just under the name. */
-  .easy-header__inner { padding: 1rem 2rem; gap: 0.25rem 1rem; }
-  .easy-header__name { flex: 1 1 0; min-width: 0; }
-  .easy-header__inner > .easy-lang-switch { order: 2; flex: none; }
-  .easy-header__menu { order: 3; width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  /* Phones: the name (split into even lines) and the language switch share the
+     top row, switch top right; the menu is its own small-caps strip under a
+     thin line, scrolling sideways when the links don't fit. */
+  .easy-header__inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 1rem; padding: 1rem 2rem; }
+  .easy-header__inner:has(> .easy-header__menu) { padding-bottom: 0; }
+  .easy-header__name { grid-area: 1 / 1; margin: 0; text-wrap: balance; line-height: 1.35; }
+  .easy-header__inner > .easy-lang-switch { grid-area: 1 / 2; }
+  .easy-header__menu {
+    grid-area: 2 / 1 / 3 / -1; margin: 0.7rem 0 0; gap: 1.75rem;
+    color: var(--easy-text);
+    border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+  }
+  .easy-header--plain:not(.easy-header--sticky) .easy-header__menu { color: var(--easy-header-on-bg, var(--easy-text)); }
+  .easy-header__menu a {
+    padding: 0.8rem 0 0.65rem; font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap;
+    /* The current-page mark sits under the word, not at the bottom of the tap area. */
+    border-bottom: 0; text-decoration-thickness: 2px; text-underline-offset: 0.4em;
+  }
+  .easy-header__menu a:hover { text-decoration-line: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+  .easy-header__menu a[aria-current="page"] { text-decoration-line: underline; text-decoration-color: var(--easy-accent); }
+  .easy-header--plain:not(.easy-header--sticky) .easy-header__menu a[aria-current="page"] { text-decoration-color: currentColor; }
 }
 .easy-footer__menu { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1.5rem; font-size: 0.85rem; }
 .easy-footer__menu a { color: var(--easy-muted); text-decoration: none; }
