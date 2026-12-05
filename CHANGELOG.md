@@ -4,6 +4,10 @@ Tina Easy was called tina-page-kit until 0.6.0. Entries before 0.6.0 use the old
 
 Versions follow [semantic versioning](https://semver.org). Field names in the schema are stored in sites' content, so renaming or removing one is a breaking (major) change.
 
+## 0.8.2 (2026-12-05)
+
+- Phones: the language switch in the header stays top right next to the site name (a long name wraps beside it) instead of dropping to its own line, and the menu sits just under the name.
+
 ## 0.8.1 (2026-12-05)
 
 ### Fixed
