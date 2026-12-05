@@ -1,0 +1,100 @@
+---
+/**
+ * ▶ Video element: a YouTube or Vimeo player from its link, in one of four
+ * shapes. YouTube plays through the privacy-friendly nocookie address, with
+ * muted autoplay as browsers require.
+ */
+import { tinaField } from "@tinacms/astro/tina-field";
+import { effects } from "../effects";
+import { tr } from "../../i18n";
+
+const { el, lang } = Astro.props as { el: any; lang?: string };
+const has = (v: unknown) => v !== null && v !== undefined && v !== "";
+const ratio = el.ratio || "16-9";
+const aspect = ({ "16-9": "16/9", "4-3": "4/3", "1-1": "1", "9-16": "9/16" } as Record<string, string>)[ratio] || "16/9";
+
+/** "1m30s", "90s" or plain "90" (YouTube's t= / start=) → seconds. */
+const startSeconds = (v: string | null | undefined): number | null => {
+  if (!v) return null;
+  const h = /(\d+)h/i.exec(v), m = /(\d+)m/i.exec(v), s = /(\d+)s/i.exec(v);
+  if (h || m || s) {
+    const n = (h ? Number(h[1]) * 3600 : 0) + (m ? Number(m[1]) * 60 : 0) + (s ? Number(s[1]) : 0);
+    return n > 0 ? n : null;
+  }
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? n : null;
+};
+
+/** The id in any YouTube link: watch, youtu.be, shorts, embed or live. */
+const youTubeId = (u: URL): string | null => {
+  const host = u.hostname.replace(/^(www|m|music)\./, "");
+  if (host !== "youtube.com" && host !== "youtu.be") return null;
+  const parts = u.pathname.split("/").filter(Boolean);
+  const id =
+    host === "youtu.be"
+      ? parts[0]
+      : u.searchParams.get("v") || (["shorts", "embed", "live"].includes(parts[0] ?? "") ? parts[1] : "");
+  const clean = String(id ?? "").split(/[?&#/]/)[0];
+  return /^[\w-]{6,}$/.test(clean) ? clean : null;
+};
+
+/** The id in a vimeo.com link. */
+const vimeoId = (u: URL): string | null => {
+  if (!/(^|\.)vimeo\.com$/.test(u.hostname)) return null;
+  const parts = u.pathname.split("/").filter(Boolean);
+  const id = parts.length > 1 && parts[parts.length - 2] === "video" ? parts[parts.length - 1] : parts[0];
+  return /^\d{2,}$/.test(id ?? "") ? id : null;
+};
+
+// The player address, keeping any start time from the pasted link.
+let src = "";
+const raw = String(el.url ?? "").trim();
+if (raw) {
+  try {
+    const u = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+    const yt = youTubeId(u);
+    if (yt) {
+      src = `https://www.youtube-nocookie.com/embed/${yt}?rel=0`;
+      const start = startSeconds(u.searchParams.get("t") ?? u.searchParams.get("start"));
+      if (start) src += `&start=${start}`;
+      if (el.autoplay) src += "&autoplay=1&mute=1&playsinline=1";
+    } else {
+      const vim = vimeoId(u);
+      if (vim) {
+        src = `https://player.vimeo.com/video/${vim}`;
+        if (el.autoplay) src += "?autoplay=1&muted=1";
+      }
+    }
+  } catch {
+    /* not a link yet: the editor shows a placeholder */
+  }
+}
+
+const vars = [`--video-aspect: ${aspect}`];
+if (has(el.width)) vars.push(`--video-w: ${Number(el.width)}%`);
+const fx = effects(el);
+const classes = [
+  "easy-el",
+  "easy-video",
+  `easy-video--${ratio}`,
+  el.align && el.align !== "auto" && `easy-self--${el.align}`,
+  ...fx.classes,
+];
+const title = tr(el, "title", lang) || "Video";
+---
+<div class:list={classes} style={[...vars, ...fx.style].join("; ") || undefined} data-tina-field={tinaField(el)}>
+  {src ? (
+    <div class="easy-video__frame">
+      <iframe
+        src={src}
+        title={title}
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"
+      ></iframe>
+    </div>
+  ) : (
+    <div class="easy-video__empty">▶ Paste a YouTube or Vimeo link</div>
+  )}
+</div>

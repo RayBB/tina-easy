@@ -1,0 +1,25 @@
+{
+  "name": "tina-easy",
+  "version": "0.6.0",
+  "description": "A Carrd-style page builder for TinaCMS + Astro: sections, elements, a live Theme and background patterns, with guardrails.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tina": "./src/tina.ts",
+    "./astro": "./src/astro.mjs",
+    "./components/*": "./src/components/*",
+    "./easy.css": "./src/easy.css"
+  },
+  "files": ["src", "README.md", "CHANGELOG.md", "LICENSE"],
+  "dependencies": {
+    "@tabler/icons": "^3.55.0"
+  },
+  "peerDependencies": {
+    "@tinacms/astro": ">=0.8.0",
+    "astro": ">=6.0.0",
+    "react": ">=18",
+    "tinacms": ">=3.15.0"
+  }
+}

@@ -1,0 +1,18 @@
+---
+/** All sections of a page. */
+import Section from "./Section.astro";
+
+interface Props {
+  sections?: any[] | null;
+  phoneDial?: string | null;
+  links?: any[] | null;
+  /** Set on pages in an extra language (e.g. "es"); see tina-easy's i18n. */
+  lang?: string | null;
+  /** This page in every language, for the 🌐 Language switcher. */
+  alternates?: import("../i18n").Alternate[];
+  /** This site's published blog posts, newest first, for “📰 Post list” elements. */
+  posts?: import("../blog").PostItem[];
+}
+const { sections, phoneDial, links, lang, alternates, posts } = Astro.props;
+---
+{(sections ?? []).filter(Boolean).map((section, index) => <Section section={section} index={index} phoneDial={phoneDial} links={links} lang={lang} alternates={alternates} posts={posts} />)}

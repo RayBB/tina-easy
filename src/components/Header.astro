@@ -1,0 +1,45 @@
+---
+/**
+ * Site header (Site settings → Header): the site name or logo, a menu, and
+ * the language switcher on sites with several languages.
+ */
+import { tinaField } from "@tinacms/astro/tina-field";
+import { localHref, tr, trName, type Alternate } from "../i18n";
+import LanguageSwitch from "./LanguageSwitch.astro";
+
+interface Props {
+  settings?: any;
+  /** Set on pages in an extra language, e.g. "es". */
+  lang?: string | null;
+  alternates?: Alternate[];
+  /** The current page's path, to mark its menu link. */
+  path?: string;
+}
+const { settings, lang, alternates = [], path = "/" } = Astro.props;
+const h = settings?.header;
+const links = (h?.links ?? []).map((l: any, i: number) => ({ l, i })).filter(({ l }: any) => l?.link);
+const here = path.replace(/\/$/, "") || "/";
+const isHere = (href: string) => (href.replace(/\/$/, "") || "/") === here;
+---
+{h?.show && (
+  <header class:list={["easy-header", `easy-header--${h.style || "plain"}`, h.sticky && "easy-header--sticky"]} data-tina-field={tinaField(settings, "header")}>
+    <div class="easy-header__inner">
+      <a class="easy-header__name" href={localHref("/", lang)} data-tina-field={tinaField(h, h.logo ? "logo" : undefined)}>
+        {h.logo ? <img src={h.logo} alt={settings?.businessName ?? ""} /> : settings?.businessName}
+      </a>
+      {links.length > 0 && (
+        <nav class="easy-header__menu" aria-label="Menu">
+          {links.map(({ l, i }: any) => {
+            const href = localHref(l.link, lang);
+            return (
+              <a href={href} aria-current={isHere(href) ? "page" : undefined} data-tina-field={tinaField(h, "links", i)}>
+                {tr(l, "label", lang)}
+              </a>
+            );
+          })}
+        </nav>
+      )}
+      {alternates.length > 1 && settings?.switcherCorner !== "none" && <LanguageSwitch alternates={alternates} />}
+    </div>
+  </header>
+)}

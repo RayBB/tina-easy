@@ -1,0 +1,75 @@
+---
+/**
+ * Languages, outside the page content:
+ *  - the corner switcher (Site settings → Language switcher; inside the
+ *    Header instead when the site shows one);
+ *  - the suggestion bar: offers the visitor's own language when their browser
+ *    prefers one this site has (never redirects; remembers the choice);
+ *  - in the editor only, a small "Preview in" switch to see and edit the page
+ *    in another language;
+ *  - remembers which language the visitor picked.
+ * Renders nothing on one-language sites.
+ */
+import { suggestPhrases, type Alternate } from "../i18n";
+import LanguageSwitch from "./LanguageSwitch.astro";
+
+interface Props {
+  alternates?: Alternate[];
+  /** Site settings: suggestLanguage, switcherCorner, switcherSticky. */
+  settings?: any;
+}
+const { alternates = [], settings } = Astro.props;
+const suggest = settings?.suggestLanguage;
+const corner = settings?.switcherCorner || "right";
+const offers = alternates.map((a) => ({ code: a.code, href: a.href, ...(suggestPhrases[a.code] ?? { message: a.name, view: a.name, close: "×" }) }));
+---
+{alternates.length > 1 && (
+  <>
+    {corner !== "none" && !settings?.header?.show && (
+      <LanguageSwitch alternates={alternates} class={[`easy-lang-switch--corner`, `easy-lang-switch--${corner}`, settings?.switcherSticky && "easy-lang-switch--sticky"]} />
+    )}
+    <nav class="easy-lang-preview" aria-label="Preview language">
+      <span>Preview in</span>
+      {alternates.map((a) => (a.current ? <b aria-current="page">{a.code.toUpperCase()}</b> : <a href={a.href}>{a.code.toUpperCase()}</a>))}
+    </nav>
+    {suggest && <div class="easy-lang-suggest" hidden data-offers={JSON.stringify(offers)}>
+      <p></p>
+      <a href="#"></a>
+      <button type="button">×</button>
+    </div>}
+    <script is:inline>
+      (() => {
+        const KEY = "easy-lang";
+        const store = (v) => { try { localStorage.setItem(KEY, v); } catch {} };
+        const menu = document.querySelector(".easy-lang-switch details");
+        document.addEventListener("click", (e) => {
+          const a = e.target.closest && e.target.closest("[data-easy-lang]");
+          if (a) store(a.dataset.easyLang);
+          if (menu && menu.open && !menu.contains(e.target)) menu.open = false;
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && menu && menu.open) { menu.open = false; menu.querySelector("summary").focus(); }
+        });
+        const bar = document.querySelector(".easy-lang-suggest");
+        if (!bar || document.documentElement.classList.contains("easy-editing") || window.self !== window.top) return;
+        const here = document.documentElement.lang;
+        const offers = JSON.parse(bar.dataset.offers);
+        let chosen = null;
+        try { chosen = localStorage.getItem(KEY); } catch {}
+        const prefs = chosen ? [chosen] : (navigator.languages || [navigator.language]).map((l) => String(l).toLowerCase().split("-")[0]);
+        const want = prefs.map((p) => offers.find((o) => o.code === p)).find(Boolean);
+        if (!want || want.code === here) return;
+        bar.lang = want.code;
+        bar.querySelector("p").textContent = want.message;
+        const go = bar.querySelector("a");
+        go.textContent = want.view;
+        go.href = want.href + location.hash;
+        go.addEventListener("click", () => store(want.code));
+        const close = bar.querySelector("button");
+        close.setAttribute("aria-label", want.close);
+        close.addEventListener("click", () => { store(here); bar.hidden = true; });
+        bar.hidden = false;
+      })();
+    </script>
+  </>
+)}

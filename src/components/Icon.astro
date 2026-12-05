@@ -1,0 +1,39 @@
+---
+/**
+ * Icons from Tabler (MIT, https://tabler.io/icons), inlined as SVG.
+ * Add a name here to make it available to buttons and contact links.
+ */
+import arrow from "@tabler/icons/outline/arrow-right.svg?raw";
+import phone from "@tabler/icons/outline/phone.svg?raw";
+import message from "@tabler/icons/outline/message.svg?raw";
+import mail from "@tabler/icons/outline/mail.svg?raw";
+import x from "@tabler/icons/outline/brand-x.svg?raw";
+import instagram from "@tabler/icons/outline/brand-instagram.svg?raw";
+import facebook from "@tabler/icons/outline/brand-facebook.svg?raw";
+import youtube from "@tabler/icons/outline/brand-youtube.svg?raw";
+import tiktok from "@tabler/icons/outline/brand-tiktok.svg?raw";
+import map from "@tabler/icons/outline/map-pin.svg?raw";
+import website from "@tabler/icons/outline/world.svg?raw";
+import check from "@tabler/icons/outline/check.svg?raw";
+import whatsapp from "@tabler/icons/outline/brand-whatsapp.svg?raw";
+import linkedin from "@tabler/icons/outline/brand-linkedin.svg?raw";
+import threads from "@tabler/icons/outline/brand-threads.svg?raw";
+import bluesky from "@tabler/icons/outline/brand-bluesky.svg?raw";
+import pinterest from "@tabler/icons/outline/brand-pinterest.svg?raw";
+import github from "@tabler/icons/outline/brand-github.svg?raw";
+
+// Tabler has no Substack icon; this one is drawn in the same outline style.
+const substack = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M5 4h14" /><path d="M5 8h14" /><path d="M5 12h14v8l-7 -4l-7 4z" /></svg>`;
+
+const icons: Record<string, string> = { arrow, phone, message, sms: message, mail, email: mail, x, instagram, facebook, youtube, tiktok, map, website, check, whatsapp, linkedin, substack, threads, bluesky, pinterest, github };
+
+interface Props {
+  name: string;
+}
+const svg = icons[Astro.props.name];
+const html = svg
+  ?.replace(/<path stroke="none"[^>]*\/>/, "")
+  .replace(/class="[^"]*"/, 'class="easy-icon" aria-hidden="true" focusable="false"')
+  .replace(/\s+/g, " ");
+---
+{html && <Fragment set:html={html} />}

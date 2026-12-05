@@ -1,0 +1,91 @@
+---
+/**
+ * The page layout: <head> (title, description, social preview, languages,
+ * RSS, browser colour, statistics) and the theme, header and footer islands
+ * around the page.
+ */
+import "../easy.css";
+import TinaIsland from "@tinacms/astro/TinaIsland.astro";
+import { blog, languages } from "virtual:tina-easy/site";
+import Analytics from "../components/Analytics.astro";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import ThemeStyle from "../components/ThemeStyle.astro";
+import LanguageBar from "../components/LanguageBar.astro";
+import { pathAlternates, type Alternate } from "../i18n";
+import { browserColor } from "../blog";
+import { getSettings, getTheme, type EditFocus } from "./data";
+import { islands } from "./islands";
+
+interface Props {
+  title: string;
+  description: string;
+  socialImage?: string;
+  /** See PageView. */
+  focus?: EditFocus;
+  /** The page's language code (for <html lang>). */
+  lang?: string;
+  /** Set on pages in an extra language, e.g. "es": header and footer show its translation. */
+  extra?: string;
+  /** This page in every language of the site (empty on one-language sites). Default: worked out from the address. */
+  alternates?: Alternate[];
+  /** Keep this page out of search engines (the 404 page, pages with “Hide from search engines” on). */
+  noindex?: boolean;
+}
+const { title, description, socialImage, focus = "page", lang, extra, noindex = false } = Astro.props;
+const alternates = Astro.props.alternates ?? pathAlternates(Astro.url.pathname, languages);
+const path = Astro.url.pathname;
+const canonical = new URL(path, Astro.site).href;
+const settings = (await getSettings(focus === "settings")).data?.settings ?? null;
+const theme = (await getTheme(focus === "theme")).data?.theme ?? null;
+const ogImage = socialImage ? new URL(socialImage, Astro.site).href : undefined;
+const tint = browserColor(settings, theme);
+const islandLang: Record<string, string> = extra ? { lang: extra } : {};
+const indexed = focus === "page" && !noindex;
+---
+<!doctype html>
+<html lang={lang || settings?.language || "en"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light only" />
+    {tint && <meta name="theme-color" content={tint} />}
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {indexed && <link rel="canonical" href={canonical} />}
+    {!indexed && <meta name="robots" content="noindex" />}
+    <meta property="og:site_name" content={settings?.businessName || title} />
+    <meta property="og:title" content={title} />
+    <meta property="og:type" content="website" />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta property="og:image:width" content="1280" />}
+    {ogImage && <meta property="og:image:height" content="800" />}
+    <meta name="twitter:card" content="summary_large_image" />
+    {indexed && alternates.map((a) => <link rel="alternate" hreflang={a.code} href={new URL(a.href, Astro.site).href} />)}
+    {indexed && alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={new URL(alternates[0].href, Astro.site).href} />}
+    {settings?.favicon && <link rel="icon" type="image/png" href={settings.favicon} />}
+    {settings?.favicon && <link rel="apple-touch-icon" href={settings.favicon} />}
+    {blog && <link rel="alternate" type="application/rss+xml" title={`${settings?.businessName ?? ""} · Blog`} href={new URL(extra ? `/${extra}/blog/rss.xml` : "/blog/rss.xml", Astro.site).href} />}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <slot name="head" />
+
+    {/* Visitor statistics from Site settings; production builds only. */}
+    {focus === "page" && <Analytics settings={settings} />}
+  </head>
+  <body>
+    <TinaIsland name="theme" wrapper={islands.theme.wrapper} primary={focus === "theme"}>
+      <ThemeStyle theme={theme} />
+    </TinaIsland>
+    <TinaIsland name="header" wrapper={islands.header.wrapper} params={{ ...islandLang, path }} primary={false}>
+      <Header settings={settings} lang={extra} alternates={alternates} path={path} />
+    </TinaIsland>
+    <slot />
+    <TinaIsland name="footer" wrapper={islands.footer.wrapper} params={islandLang} primary={focus === "settings"}>
+      <Footer settings={settings} lang={extra} />
+    </TinaIsland>
+    {focus === "page" && <LanguageBar alternates={alternates} settings={settings} />}
+  </body>
+</html>

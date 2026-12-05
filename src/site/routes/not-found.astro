@@ -1,0 +1,47 @@
+---
+/**
+ * /404.html, which hosts show for any address that doesn't exist. A page
+ * called “404” in Pages replaces the default message. On sites with several
+ * languages, the default message switches to the visitor's language from the
+ * address (/es/…).
+ */
+import { languages } from "virtual:tina-easy/site";
+import Base from "../Base.astro";
+import PageView from "../PageView.astro";
+import { notFoundPhrases } from "../../i18n";
+import { mainLanguage, pageSlugs, readSettings } from "../data";
+
+const custom = (await pageSlugs()).includes("404");
+const settings = await readSettings();
+const main = mainLanguage(settings);
+const words = notFoundPhrases[main] ?? notFoundPhrases.en;
+const others = Object.fromEntries(languages.slice(1).map((code) => [code, notFoundPhrases[code] ?? notFoundPhrases.en]));
+const title = settings?.businessName ? `${words.title} | ${settings.businessName}` : words.title;
+---
+{custom ? (
+  <PageView slug="404" />
+) : (
+  <Base title={title} description={words.text} noindex alternates={[]}>
+    <main class="easy-page">
+      <section class="easy-section easy-section--card easy-section--narrow easy-not-found">
+        <div class="easy-card">
+          <h1 data-easy-nf="title">{words.title}</h1>
+          <p data-easy-nf="text">{words.text}</p>
+          <p><a href="/" data-easy-nf="home">{words.home}</a></p>
+        </div>
+      </section>
+    </main>
+    {languages.length > 1 && (
+      <script is:inline define:vars={{ others }}>
+        const code = location.pathname.split("/")[1];
+        const w = others[code];
+        if (w) {
+          document.documentElement.lang = code;
+          for (const el of document.querySelectorAll("[data-easy-nf]")) el.textContent = w[el.dataset.easyNf];
+          document.querySelector('[data-easy-nf="home"]').href = "/" + code + "/";
+          document.title = w.title;
+        }
+      </script>
+    )}
+  </Base>
+)}

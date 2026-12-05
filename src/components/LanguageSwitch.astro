@@ -1,0 +1,42 @@
+---
+/**
+ * The language switcher: with two languages one pill that switches to the
+ * other wherever it is clicked; with more a small menu. The current language
+ * is never a link. Used in a page corner (LanguageBar) or in the Header.
+ */
+import type { Alternate } from "../i18n";
+
+interface Props {
+  alternates: Alternate[];
+  /** Extra classes, e.g. the corner position. */
+  class?: string | (string | false | null | undefined)[];
+}
+const { alternates, class: extra } = Astro.props;
+const current = alternates.find((a) => a.current) ?? alternates[0];
+const others = alternates.filter((a) => a !== current);
+---
+{alternates.length === 2 && (
+  <nav class:list={["easy-lang-switch", extra]} aria-label="Language">
+    <a class="easy-lang-switch__pill" href={others[0].href} hreflang={others[0].code} lang={others[0].code} title={others[0].name} data-easy-lang={others[0].code}>
+      <span class="easy-sr-only">{others[0].name}</span>
+      {alternates.map((a) => <span class:list={["easy-lang-switch__opt", a === current && "is-current"]} aria-hidden="true">{a.code.toUpperCase()}</span>)}
+    </a>
+  </nav>
+)}
+{alternates.length > 2 && (
+  <nav class:list={["easy-lang-switch", extra]} aria-label="Language">
+    <details>
+      <summary class="easy-lang-switch__pill" title={current.name}>
+        <span class="easy-lang-switch__opt is-current">{current.code.toUpperCase()}</span>
+        <span class="easy-lang-switch__caret" aria-hidden="true">▾</span>
+      </summary>
+      <ul>
+        {alternates.map((a) => (
+          <li lang={a.code}>
+            {a === current ? <span aria-current="page">{a.name}</span> : <a href={a.href} hreflang={a.code} data-easy-lang={a.code}>{a.name}</a>}
+          </li>
+        ))}
+      </ul>
+    </details>
+  </nav>
+)}

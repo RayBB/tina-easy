@@ -1,0 +1,33 @@
+---
+/**
+ * The theme as CSS variables, its Google Fonts, and the page background.
+ * Rendered inside a Tina island, so theme edits show up live in the editor.
+ */
+import { tinaField } from "@tinacms/astro/tina-field";
+import { backgroundVars, iconVars, themeFontsUrl, themeVars, type Theme } from "../theme";
+
+interface Props {
+  theme?: (Theme & Record<string, any>) | null;
+}
+const { theme } = Astro.props;
+const css = `:root{${themeVars(theme)}} .easy-bg--page{${backgroundVars(theme?.background ?? { type: "color" })}} .easy-icons a{${iconVars(theme)}}`;
+const fonts = themeFontsUrl(theme);
+---
+<style is:inline set:html={css}></style>
+{/* Marks the editor preview (no fade-in, hidden elements shown faded), and runs scroll-in animations on the live site. */}
+<script is:inline>
+  (() => {
+    const html = document.documentElement;
+    if (window.self !== window.top) return html.classList.add("easy-editing");
+    // Scroll-in animations: live site only, and not for people who prefer less motion.
+    if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    html.classList.add("easy-anim-on");
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add("easy-in"); io.unobserve(e.target); }
+    }, { threshold: 0.15 });
+    const watch = () => document.querySelectorAll(".easy-anim:not(.easy-in)").forEach((el) => io.observe(el));
+    document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", watch) : watch();
+  })();
+</script>
+{fonts && <link rel="stylesheet" href={fonts} />}
+<div class="easy-bg easy-bg--page" aria-hidden="true" data-tina-field={theme ? tinaField(theme as any, "background") : undefined}></div>

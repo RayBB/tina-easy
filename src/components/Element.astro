@@ -1,0 +1,20 @@
+---
+/**
+ * Renders one element with the component registered for its type: the
+ * built-ins, or a project's own (see `elements` in tina-easy/astro).
+ */
+import elements from "virtual:tina-easy/elements";
+
+interface Props {
+  el: any;
+  kind: string;
+  phoneDial?: string | null;
+  links?: any[] | null;
+  lang?: string | null;
+  alternates?: import("../i18n").Alternate[];
+  posts?: import("../blog").PostItem[];
+}
+const { el, kind, phoneDial, links, lang, alternates, posts } = Astro.props;
+const Component = elements[kind];
+---
+{Component ? <Component el={el} phoneDial={phoneDial} links={links} lang={lang ?? undefined} alternates={alternates} posts={posts} /> : import.meta.env.DEV && <p class="easy-el">Unknown element “{kind}”: register it in tinaEasy({"{"} elements {"}"}).</p>}

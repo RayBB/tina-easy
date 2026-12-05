@@ -1,0 +1,22 @@
+---
+/**
+ * Visitor statistics from Site settings → Visitor statistics.
+ * Production builds only, so editing and previews are never counted.
+ */
+const { settings } = Astro.props as { settings?: any };
+const goat = String(settings?.analytics?.goatcounter ?? "").trim().replace(/\.goatcounter\.com.*$/, "").replace(/^https?:\/\//, "");
+const gtag = String(settings?.analytics?.googleTag ?? "").trim();
+// MODE, not PROD: `tinacms build` runs Astro with NODE_ENV=development, which makes PROD false.
+const show = import.meta.env.MODE === "production";
+const gtagInit = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config",${JSON.stringify(gtag)});`;
+---
+{show && /^[a-z0-9-]+$/i.test(goat) && (
+  <script is:inline data-goatcounter={`https://${goat}.goatcounter.com/count`} async src="//gc.zgo.at/count.js"></script>
+)}
+{show && /^G-[A-Z0-9]+$/i.test(gtag) && (
+  <Fragment>
+    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gtag}`}></script>
+    <script is:inline set:html={gtagInit}></script>
+  </Fragment>
+)}
+

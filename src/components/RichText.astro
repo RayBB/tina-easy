@@ -1,0 +1,14 @@
+---
+/** Tina rich text with links that may also be tel:/sms:. `inline` drops paragraph tags (for headings). */
+import TinaMarkdown from "@tinacms/astro/TinaMarkdown.astro";
+import Link from "./markdown/Link.astro";
+import Inline from "./markdown/Inline.astro";
+
+interface Props {
+  content: unknown;
+  inline?: boolean;
+}
+const { content, inline } = Astro.props;
+const components = inline ? { a: Link, p: Inline } : { a: Link };
+---
+{typeof content === "string" ? (inline ? content : <p>{content}</p>) : <TinaMarkdown content={content as any} components={components as any} />}

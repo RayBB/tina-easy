@@ -1,0 +1,37 @@
+---
+/** A list of posts: titles (with dates and summaries) or cards with photos. */
+import { formatDate, type PostItem } from "../blog";
+
+interface Props {
+  items: PostItem[];
+  look?: "list" | "cards";
+  showDate?: boolean;
+  showSummary?: boolean;
+  /** Language code for dates, e.g. "es". */
+  locale?: string;
+  /** Links to other sites open in the same tab but are marked as external. */
+  external?: boolean;
+}
+const { items, look = "list", showDate = true, showSummary = false, locale = "en", external = false } = Astro.props;
+---
+<ul class:list={["easy-posts__list", `easy-posts__list--${look}`]}>
+  {items.map((i) => (
+    <li class:list={["easy-post", i.draft && "easy-post--draft"]}>
+      <a class="easy-post__link" href={i.href} rel={external ? "external noopener" : undefined}>
+        {look === "cards" && (
+          <span class="easy-post__img">{i.image ? <img src={i.image} alt={i.imageAlt ?? ""} loading="lazy" decoding="async" /> : null}</span>
+        )}
+        <span class="easy-post__text">
+          {(showDate || i.draft) && (
+            <span class="easy-post__meta">
+              {i.draft && <span class="easy-post__badge">Draft</span>}
+              {showDate && i.date && <time datetime={new Date(i.date).toISOString()}>{formatDate(i.date, locale)}</time>}
+            </span>
+          )}
+          <span class="easy-post__title">{i.title}</span>
+          {showSummary && i.summary && <span class="easy-post__summary">{i.summary}</span>}
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>

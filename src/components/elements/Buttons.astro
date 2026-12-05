@@ -1,0 +1,34 @@
+---
+import { effects } from "../effects";
+import { tinaField } from "@tinacms/astro/tina-field";
+import { sanitizeHref } from "@tinacms/astro/sanitize";
+import Icon from "../Icon.astro";
+import { buttonAction } from "../contact";
+import { localHref, tr, trName } from "../../i18n";
+
+const { el, phoneDial, lang } = Astro.props as { el: any; phoneDial?: string | null; lang?: string };
+const items = (el.items ?? []).filter(Boolean);
+const fx = effects(el);
+const digits = (n?: string | null) => (n ?? "").replace(/[^\d+]/g, "");
+const href = (b: any) => {
+  const act = buttonAction(b);
+  if (act === "link") return sanitizeHref(localHref((b.link ?? "").trim() || "#", lang));
+  const legacy = String(b.link ?? "").replace(/^(tel|sms):/i, "");
+  const num = digits(b.phone) || digits(legacy) || digits(phoneDial);
+  if (!num) return "#";
+  if (act === "sms") return `sms:${num}`;
+  if (act === "whatsapp") return `https://wa.me/${num.replace(/^\+/, "")}`;
+  return `tel:${num}`;
+};
+---
+<ul class:list={["easy-el", "easy-buttons", el.align && el.align !== "auto" && `easy-self--${el.align}`, ...fx.classes]} style={fx.style.join("; ") || undefined} data-tina-field={tinaField(el)}>
+  {items.map((b: any) => (
+    <li>
+      <a class:list={["easy-button", b.variant === "alt" && "easy-button--alt"]} href={href(b)} data-tina-field={tinaField(b, lang ? trName("label", lang) : undefined)}>
+        {b.icon === "phone" || b.icon === "message" ? <Icon name={b.icon} /> : null}
+        <span>{tr(b, "label", lang)}</span>
+        {b.icon === "arrow" || !b.icon ? <Icon name="arrow" /> : null}
+      </a>
+    </li>
+  ))}
+</ul>

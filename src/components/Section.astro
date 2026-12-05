@@ -1,0 +1,70 @@
+---
+/**
+ * One section (Carrd's "container"): a row of 1–4 columns, either a band running
+ * edge to edge or, with style "card", a box floating on the page background.
+ * Elements are split into columns at each "⇥ Next column" element.
+ */
+import { tinaField } from "@tinacms/astro/tina-field";
+import { backgroundVars } from "../theme";
+import Element from "./Element.astro";
+
+interface Props {
+  section: any;
+  index: number;
+  phoneDial?: string | null;
+  links?: any[] | null;
+  lang?: string | null;
+  alternates?: import("../i18n").Alternate[];
+  posts?: import("../blog").PostItem[];
+}
+const { section, index, phoneDial, links, lang, alternates, posts } = Astro.props;
+const elements: any[] = (section.elements ?? []).filter(Boolean);
+/** Element type from Tina's typename (…ElementsPricingTable → pricingTable) or the raw `_template`. */
+const kind = (el: any) => {
+  if (el?._template) return String(el._template);
+  const t = String(el?.__typename ?? "").replace(/^.*Elements/, "");
+  return t.charAt(0).toLowerCase() + t.slice(1);
+};
+
+const columns: any[][] = [[]];
+for (const el of elements) {
+  if (kind(el) === "column") columns.push([]);
+  else columns[columns.length - 1].push(el);
+}
+const layout = String(section.layout || "1");
+const ratios = layout.split("-").map(Number);
+while (ratios.length < columns.length) ratios.push(1);
+const template = ratios.slice(0, Math.max(columns.length, 1)).map((r) => `${r}fr`).join(" ");
+
+const bg = section.background;
+const hasBg = bg?.type && bg.type !== "none" || (bg?.pattern && bg.pattern !== "none");
+const style = [`--easy-cols: ${template}`, hasBg ? backgroundVars(bg) : ""].join("; ");
+const card = section.style === "card";
+const classes = [
+  "easy-section",
+  card ? "easy-section--card" : "",
+  section.narrow ? "easy-section--narrow" : "",
+  `easy-gap--${section.gap || "medium"}`,
+  `easy-align--${section.align || "center"}`,
+  `easy-valign--${section.valign || "top"}`,
+  section.line && index > 0 ? "easy-section--line" : "",
+  section.reverseOnPhones ? "easy-section--reverse" : "",
+  hasBg && !card ? "easy-section--bg" : "",
+  columns.length > 1 ? "easy-section--cols" : "",
+].filter(Boolean);
+// A card puts the background and columns inside a box; a band leaves them directly in the section.
+const Wrap = card ? "div" : Fragment;
+const wrapProps = card ? { class: "easy-card" } : {};
+---
+<section class:list={classes} id={section.anchor || undefined} style={style} data-tina-field={tinaField(section)}>
+  <Wrap {...wrapProps}>
+    {hasBg && <div class="easy-bg" aria-hidden="true"></div>}
+    <div class="easy-columns">
+      {columns.map((col) => (
+        <div class="easy-column">
+          {col.map((el) => <Element el={el} kind={kind(el)} phoneDial={phoneDial} links={links} lang={lang} alternates={alternates} posts={posts} />)}
+        </div>
+      ))}
+    </div>
+  </Wrap>
+</section>

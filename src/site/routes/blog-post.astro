@@ -1,0 +1,39 @@
+---
+/** One blog post: /blog/<post>, and /<lang>/blog/<post> for each extra language. Editable live in the admin. */
+import type { GetStaticPaths } from "astro";
+import TinaIsland from "@tinacms/astro/TinaIsland.astro";
+import { languages } from "virtual:tina-easy/site";
+import Base from "../Base.astro";
+import PostBody from "../../components/PostBody.astro";
+import { tr } from "../../i18n";
+import { extraLanguage, getPost, listPosts, mainLanguage, readSettings, showPost } from "../data";
+import { islands } from "../islands";
+
+export const getStaticPaths = (async ({ routePattern }) => {
+  const slugs = (await listPosts()).filter(showPost).map((p) => p._sys.filename);
+  const langs = routePattern.startsWith("/[lang]") ? languages.slice(1) : [undefined];
+  return langs.flatMap((lang) => slugs.map((slug) => ({ params: lang ? { lang, slug } : { slug } })));
+}) satisfies GetStaticPaths;
+
+const { lang, slug } = Astro.params as { lang?: string; slug: string };
+const post = (await getPost(slug)).data?.post;
+const settings = await readSettings();
+const main = mainLanguage(settings);
+const extra = extraLanguage(lang, settings);
+const blogTitle = tr(settings?.blog, "title", extra) || "Blog";
+const postTitle = tr(post, "title", extra);
+const params: Record<string, string> = { slug };
+if (extra) params.lang = extra;
+---
+<Base
+  title={settings?.businessName ? `${postTitle} | ${settings.businessName}` : postTitle}
+  description={tr(post, "summary", extra) ?? ""}
+  socialImage={post?.cover ?? undefined}
+  lang={lang ?? main}
+  extra={extra}
+  noindex={!!post?.hideFromSearch}
+>
+  <TinaIsland name="post" wrapper={islands.post.wrapper} params={params} primary>
+    <PostBody post={post} lang={extra} locale={lang ?? main} blogTitle={blogTitle} card={settings?.blog?.look !== "plain"} />
+  </TinaIsland>
+</Base>

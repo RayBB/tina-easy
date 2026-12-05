@@ -1,0 +1,22 @@
+---
+/** The blog page: /blog, and /<lang>/blog for each extra language. */
+import type { GetStaticPaths } from "astro";
+import Base from "../Base.astro";
+import BlogIndex from "../../components/BlogIndex.astro";
+import { tr } from "../../i18n";
+import { extraLanguage, extraLanguageParams, getSettings, mainLanguage, postItems } from "../data";
+
+export const getStaticPaths = (({ routePattern }) => (routePattern.startsWith("/[lang]") ? extraLanguageParams() : [{ params: {} }])) satisfies GetStaticPaths;
+
+const { lang } = Astro.params;
+const settings = (await getSettings()).data?.settings;
+const main = mainLanguage(settings);
+const extra = extraLanguage(lang, settings);
+const posts = await postItems(extra);
+const title = tr(settings?.blog, "title", extra) || "Blog";
+---
+<Base title={settings?.businessName ? `${title} | ${settings.businessName}` : title} description={tr(settings?.blog, "description", extra) ?? ""} lang={lang ?? main} extra={extra}>
+  <main class="easy-page">
+    <BlogIndex settings={settings} posts={posts} lang={extra} locale={lang ?? main} rss={extra ? `/${extra}/blog/rss.xml` : "/blog/rss.xml"} />
+  </main>
+</Base>

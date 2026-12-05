@@ -1,0 +1,28 @@
+---
+/**
+ * Any page (home included). Rendered at build time, and re-rendered by
+ * /tina-island/page while someone edits it in the Tina admin.
+ */
+import Sections from "../components/Sections.astro";
+import { localHref, type Alternate } from "../i18n";
+import type { PostItem } from "../blog";
+
+interface Props {
+  data?: any;
+  settings?: any;
+  /** Set on pages in an extra language, e.g. "es". */
+  lang?: string;
+  alternates?: Alternate[];
+  /** Blog posts for “📰 Post list” elements. */
+  posts?: PostItem[];
+}
+const { data, settings, lang, alternates, posts } = Astro.props;
+const isHome = data?._sys?.filename === "home";
+// The “← Home” link is only needed when the site has no header menu.
+---
+{data && (
+  <>
+    {!isHome && !settings?.header?.show && <p class="easy-home-link"><a href={localHref("/", lang)}>← {settings?.businessName ?? "Home"}</a></p>}
+    <Sections sections={data.sections} phoneDial={settings?.phoneDial} links={settings?.links} lang={lang} alternates={alternates} posts={posts} />
+  </>
+)}

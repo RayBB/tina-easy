@@ -1,0 +1,40 @@
+---
+/**
+ * Fetches a page and renders it inside the layout as an editable Tina island.
+ * `focus` picks which document the editor opens: the page (normal), or the
+ * Theme / Site settings (the /edit-theme and /edit-settings previews).
+ * `lang` is the page's language on sites with several.
+ */
+import TinaIsland from "@tinacms/astro/TinaIsland.astro";
+import { languages } from "virtual:tina-easy/site";
+import Base from "./Base.astro";
+import PageBody from "./PageBody.astro";
+import { pageAlternates, tr } from "../i18n";
+import { extraLanguage, getPage, mainLanguage, postItems, readSettings, type EditFocus } from "./data";
+import { islands } from "./islands";
+
+interface Props {
+  slug: string;
+  focus?: EditFocus;
+  lang?: string;
+}
+const { slug, focus = "page", lang } = Astro.props;
+const page = await getPage(slug, focus === "page");
+const data = page.data?.page;
+const settings = await readSettings();
+const main = mainLanguage(settings);
+const extra = extraLanguage(lang, settings);
+const alternates = slug === "404" ? [] : pageAlternates(slug, languages, lang ?? main);
+const posts = await postItems(extra);
+const business = settings?.businessName ?? "";
+const pageTitle = tr(data, "title", extra);
+const title = tr(data?.seo, "title", extra) || (slug === "home" || !pageTitle ? business : business ? `${pageTitle} | ${business}` : pageTitle);
+const params: Record<string, string> = { slug };
+if (focus !== "page") params.focus = focus;
+if (extra) params.lang = extra;
+---
+<Base title={title} description={tr(data?.seo, "description", extra) ?? ""} socialImage={data?.seo?.socialImage ?? undefined} focus={focus} lang={lang ?? main} extra={extra} alternates={alternates} noindex={slug === "404" || !!data?.seo?.hideFromSearch}>
+  <TinaIsland name="page" wrapper={islands.page.wrapper} params={params} primary={focus === "page"}>
+    <PageBody data={data} settings={settings} lang={extra} alternates={alternates} posts={posts} />
+  </TinaIsland>
+</Base>

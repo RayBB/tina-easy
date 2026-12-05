@@ -1,0 +1,29 @@
+---
+/**
+ * </> Embed element: HTML from another service (a booking or newsletter
+ * widget), copied in as-is, or another web page in a frame. The editor gives
+ * it a thin outline so an invisible embed can still be clicked.
+ */
+import { tinaField } from "@tinacms/astro/tina-field";
+import { effects } from "../effects";
+import { tr } from "../../i18n";
+
+const { el, lang } = Astro.props as { el: any; lang?: string };
+const has = (v: unknown) => v !== null && v !== undefined && v !== "";
+const page = (el.kind || "code") === "page";
+const code = page ? "" : String(el.code ?? "");
+const url = page && /^https?:\/\//i.test(String(el.url ?? "").trim()) ? String(el.url).trim() : "";
+const vars = has(el.frameHeight) ? [`--embed-h: ${Number(el.frameHeight)}rem`] : [];
+const fx = effects(el);
+const classes = ["easy-el", "easy-embed", page ? "easy-embed--page" : "easy-embed--code", ...fx.classes];
+const title = tr(el, "title", lang) || "Embedded page";
+---
+<div class:list={classes} style={[...vars, ...fx.style].join("; ") || undefined} data-tina-field={tinaField(el)}>
+  {code ? (
+    <Fragment set:html={code} />
+  ) : url ? (
+    <iframe src={url} title={title} loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  ) : (
+    <div class="easy-embed__empty">{"</> Paste code or a web address"}</div>
+  )}
+</div>

@@ -1,0 +1,20 @@
+---
+import { effects } from "../effects";
+/**
+ * "☎ Contact icons": the element's own links, or Site settings → Contact links
+ * when it has none. Each icon is clickable in the editor and opens its link.
+ */
+import { tinaField } from "@tinacms/astro/tina-field";
+import ContactIcons from "../ContactIcons.astro";
+const { el, links, phoneDial } = Astro.props as { el: any; links?: any[] | null; phoneDial?: string | null };
+const own = (el.links ?? []).some(Boolean);
+const fx = effects(el);
+---
+<div class:list={["easy-el", "easy-contact", el.align && el.align !== "auto" && `easy-self--${el.align}`, ...fx.classes]} style={fx.style.join("; ") || undefined} data-tina-field={tinaField(el, "links")}>
+  <ContactIcons
+    links={own ? el.links : links}
+    phoneDial={phoneDial}
+    fieldFor={own ? (i: number) => tinaField(el, "links", i) : undefined}
+  />
+  <p class="easy-contact__empty">☎ Click to add contact links</p>
+</div>

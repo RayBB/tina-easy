@@ -1,0 +1,65 @@
+---
+/**
+ * Image element. The Style (Plain / Frame / Rounded / Circle) and Height set a
+ * starting look from the Theme; Appearance overrides any part of it for this
+ * one image, through CSS variables (see “Images” in easy.css).
+ */
+import { tinaField } from "@tinacms/astro/tina-field";
+import { effects } from "../effects";
+import { localHref, tr } from "../../i18n";
+
+const { el, lang } = Astro.props as { el: any; lang?: string };
+const frame = el.frame || "none";
+const height = el.height || "auto";
+const a = el.appearance ?? {};
+const has = (v: unknown) => v !== null && v !== undefined && v !== "";
+
+const vars: string[] = [];
+if (has(a.width)) vars.push(`--img-w: ${Number(a.width)}%`);
+if (has(a.height)) vars.push(frame === "circle" ? `--d: ${Number(a.height)}rem` : `--img-h: ${Number(a.height)}rem`);
+if (has(a.phoneHeight)) vars.push(`--img-h-phone: ${Number(a.phoneHeight)}rem`);
+if (a.position && a.position !== "center") vars.push(`--img-pos: ${a.position}`);
+if (has(a.radius) && frame !== "circle") vars.push(`--img-radius: ${Number(a.radius)}rem`);
+if (has(a.padding)) vars.push(`--img-pad: ${Number(a.padding)}rem`);
+// Border: any border setting switches it on; the rest fall back to the theme's frame.
+if (a.borderColor || has(a.borderWidth) || (a.borderStyle && a.borderStyle !== "solid")) {
+  const w = has(a.borderWidth) ? `${Number(a.borderWidth)}px` : "var(--easy-frame-width)";
+  vars.push(`--img-border: ${w} ${a.borderStyle || "solid"} ${a.borderColor || "var(--easy-frame-color)"}`);
+}
+if (has(a.shadow) && Number(a.shadow) > 0) {
+  const k = Number(a.shadow) / 100;
+  vars.push(
+    a.shadowStyle === "hard"
+      ? `--img-shadow: ${(0.6 * k).toFixed(2)}rem ${(0.6 * k).toFixed(2)}rem 0 ${a.shadowColor || `color-mix(in srgb, ${a.borderColor || "var(--easy-frame-color)"} 55%, black)`}`
+      : `--img-shadow: 0 ${(1.25 * k).toFixed(2)}rem ${(4 * k).toFixed(2)}rem ${a.shadowColor ? `color-mix(in srgb, ${a.shadowColor} ${Math.round(55 * k + 20)}%, transparent)` : `rgba(0,0,0,${(0.55 * k).toFixed(2)})`}`,
+  );
+}
+const fx = effects(el);
+const classes = [
+  "easy-el",
+  "easy-image",
+  `easy-image--${frame}`,
+  `easy-image--h-${height}`,
+  has(a.height) && "easy-image--h-set",
+  has(a.phoneHeight) && "easy-image--hp-set",
+  a.edge && "easy-image--edge",
+  a.align && a.align !== "auto" && `easy-self--${a.align}`,
+  el.protect && "easy-image--protect",
+  ...fx.classes,
+];
+const Wrap = el.link ? "a" : "div";
+---
+<div class:list={classes} style={[...vars, ...fx.style].join("; ") || undefined} data-tina-field={tinaField(el)}>
+  <Wrap class="easy-image__inner" href={el.link ? localHref(el.link, lang) : undefined} data-tina-field={tinaField(el, "src")}>
+    {el.src ? (
+      <img
+        src={el.src}
+        alt={tr(el, "alt", lang) ?? ""}
+        loading="lazy"
+        decoding="async"
+        draggable={el.protect ? "false" : undefined}
+        oncontextmenu={el.protect ? "return false" : undefined}
+      />
+    ) : <div class="easy-image__empty">Choose an image</div>}
+  </Wrap>
+</div>

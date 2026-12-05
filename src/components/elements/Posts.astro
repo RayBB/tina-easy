@@ -1,0 +1,33 @@
+---
+/**
+ * “📰 Post list”: the latest posts from this site's blog, or from any RSS /
+ * Atom feed (read when the site is built, e.g. a Substack newsletter).
+ */
+import { tinaField } from "@tinacms/astro/tina-field";
+import { effects } from "../effects";
+import { readFeed, type PostItem } from "../../blog";
+import { localHref, tr, trName, type Alternate } from "../../i18n";
+import PostList from "../PostList.astro";
+
+const { el, lang, posts = [], alternates = [] } = Astro.props as { el: any; lang?: string; posts?: PostItem[]; alternates?: Alternate[] };
+const fx = effects(el);
+const count = Math.max(1, Number(el.count) || 3);
+const fromFeed = el.source === "feed";
+const feed = fromFeed ? await readFeed(String(el.feedUrl ?? "").trim()) : null;
+const items = (fromFeed ? feed?.items ?? [] : posts).slice(0, count);
+const more = tr(el, "label", lang);
+const moreHref = fromFeed ? feed?.link : localHref("/blog", lang);
+const locale = lang ?? alternates.find((a) => a.current)?.code ?? "en";
+const note = fromFeed
+  ? !el.feedUrl ? "📰 Paste a feed address, e.g. https://name.substack.com/feed" : !feed ? "📰 Couldn't read that feed. Check the address." : null
+  : !posts.length ? "📰 No published blog posts yet." : null;
+---
+<div
+  class:list={["easy-el", "easy-posts", el.align && el.align !== "auto" && `easy-self--${el.align}`, ...fx.classes]}
+  style={fx.style.join("; ") || undefined}
+  data-tina-field={tinaField(el)}
+>
+  {items.length > 0 && <PostList items={items} look={el.look === "cards" ? "cards" : "list"} showDate={el.showDate !== false} showSummary={!!el.showSummary} locale={locale} external={fromFeed} />}
+  {more && moreHref && <p class="easy-posts__more" data-tina-field={tinaField(el, trName("label", lang))}><a href={moreHref}>{more}</a></p>}
+  {note && <p class="easy-posts__note">{note}</p>}
+</div>

@@ -1,0 +1,124 @@
+---
+/**
+ * ▦ Gallery element: a grid of photos with optional captions. With "Open
+ * larger when clicked" on, each photo is a button opening the gallery's one
+ * lightbox dialog, where visitors flip with arrows, keys and swipes.
+ */
+import { tinaField } from "@tinacms/astro/tina-field";
+import { effects } from "../effects";
+import { tr } from "../../i18n";
+
+const { el, lang } = Astro.props as { el: any; lang?: string };
+const images = (el.images ?? []).filter(Boolean);
+const shape = el.shape || "square";
+const lightbox = el.lightbox !== false;
+// Column counts are whole grid templates ("1fr 1fr …"), like the section layout.
+const frs = (n: number) => Array.from({ length: Math.min(6, Math.max(1, Math.round(n))) }, () => "1fr").join(" ");
+const vars = [
+  `--gallery-cols: ${frs(Number(el.columns) || 3)}`,
+  `--gallery-cols-phone: ${frs(Number(el.phoneColumns) || 2)}`,
+  `--gallery-ratio: ${{ square: "1", landscape: "4/3", portrait: "3/4", original: "auto" }[shape] ?? "1"}`,
+];
+const fx = effects(el);
+const classes = [
+  "easy-el",
+  "easy-gallery",
+  `easy-gallery--${shape}`,
+  `easy-gallery--gap-${el.gap || "small"}`,
+  el.rounded && "easy-gallery--rounded",
+  lightbox && "easy-gallery--lightbox",
+  ...fx.classes,
+];
+---
+<div class:list={classes} style={[...vars, ...fx.style].join("; ") || undefined} data-tina-field={tinaField(el)}>
+  {images.length === 0 && <div class="easy-gallery__empty">▦ Add photos</div>}
+  {images.map((img: any, i: number) => {
+    const alt = tr(img, "alt", lang) ?? "";
+    const caption = tr(img, "caption", lang);
+    return lightbox ? (
+      <button type="button" class="easy-gallery__open" data-index={i} data-tina-field={tinaField(img)}>
+        <img src={img.src} alt={alt} loading="lazy" decoding="async" />
+        {caption && <span class="easy-gallery__caption">{caption}</span>}
+      </button>
+    ) : (
+      <figure class="easy-gallery__photo" data-tina-field={tinaField(img)}>
+        <img src={img.src} alt={alt} loading="lazy" decoding="async" />
+        {caption && <figcaption class="easy-gallery__caption">{caption}</figcaption>}
+      </figure>
+    );
+  })}
+  {lightbox && images.length > 0 && (
+    <dialog class="easy-lightbox" aria-label="Photo viewer">
+      <button type="button" class="easy-lightbox__close" aria-label="Close">✕</button>
+      <button type="button" class="easy-lightbox__prev" aria-label="Previous">‹</button>
+      <figure class="easy-lightbox__figure">
+        <img class="easy-lightbox__img" alt="" />
+        <figcaption class="easy-lightbox__caption"></figcaption>
+      </figure>
+      <button type="button" class="easy-lightbox__next" aria-label="Next">›</button>
+      <p class="easy-lightbox__count" aria-live="polite"></p>
+    </dialog>
+  )}
+</div>
+<script is:inline>
+  // One lightbox script for every gallery on the page; each is wired once.
+  (() => {
+    if (document.documentElement.hasAttribute("data-easy-lightbox")) return;
+    document.documentElement.setAttribute("data-easy-lightbox", "");
+
+    const wire = (gallery) => {
+      if (gallery.dataset.easyWired) return;
+      gallery.dataset.easyWired = "1";
+      const dialog = gallery.querySelector(".easy-lightbox");
+      const openers = [...gallery.querySelectorAll(".easy-gallery__open")];
+      if (!dialog || !openers.length || typeof dialog.showModal !== "function") return;
+
+      const img = dialog.querySelector(".easy-lightbox__img");
+      const caption = dialog.querySelector(".easy-lightbox__caption");
+      const count = dialog.querySelector(".easy-lightbox__count");
+      let i = 0;
+
+      const show = (n) => {
+        i = (n + openers.length) % openers.length;
+        const photo = openers[i].querySelector("img");
+        img.src = photo.src;
+        img.alt = photo.alt;
+        if (caption) caption.textContent = openers[i].querySelector(".easy-gallery__caption")?.textContent || "";
+        if (count) count.textContent = `${i + 1} / ${openers.length}`;
+      };
+      const open = (n) => {
+        // Never in the editor, where clicks select the photo for editing.
+        if (document.documentElement.classList.contains("easy-editing")) return;
+        show(n);
+        dialog.showModal();
+      };
+
+      openers.forEach((b, n) => b.addEventListener("click", () => open(n)));
+      dialog.querySelector(".easy-lightbox__prev")?.addEventListener("click", () => show(i - 1));
+      dialog.querySelector(".easy-lightbox__next")?.addEventListener("click", () => show(i + 1));
+
+      // Arrow keys while open (Escape is native); a click on the dark area closes.
+      dialog.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") show(i - 1);
+        if (e.key === "ArrowRight") show(i + 1);
+      });
+      dialog.addEventListener("click", (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+
+      // Swipe left/right on touch: 40px is a flip, anything less is ignored.
+      let x = null;
+      dialog.addEventListener("pointerdown", (e) => { x = e.clientX; });
+      dialog.addEventListener("pointerup", (e) => {
+        if (x === null) return;
+        const dx = e.clientX - x;
+        x = null;
+        if (dx <= -40) show(i + 1);
+        else if (dx >= 40) show(i - 1);
+      });
+    };
+
+    const wireAll = () => document.querySelectorAll(".easy-gallery--lightbox").forEach(wire);
+    document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", wireAll) : wireAll();
+  })();
+</script>

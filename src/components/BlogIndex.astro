@@ -1,0 +1,34 @@
+---
+/** The /blog page: title, introduction, every published post as a card, and the RSS link. */
+import { tinaField } from "@tinacms/astro/tina-field";
+import PostList from "./PostList.astro";
+import type { PostItem } from "../blog";
+import { tr, trName } from "../i18n";
+
+interface Props {
+  settings?: any;
+  posts: PostItem[];
+  lang?: string;
+  locale?: string;
+  /** The RSS feed for this language, e.g. /blog/rss.xml */
+  rss: string;
+}
+const { settings, posts, lang, locale = "en", rss } = Astro.props;
+const blog = settings?.blog;
+const title = tr(blog, "title", lang) || "Blog";
+const intro = tr(blog, "description", lang);
+const subscribe = { en: "Subscribe with RSS", es: "Suscríbete por RSS", fr: "S'abonner par RSS", pt: "Assinar por RSS", de: "Per RSS abonnieren", it: "Iscriviti via RSS", nl: "Abonneren via RSS" }[locale] ?? "RSS";
+const empty = { en: "No posts yet.", es: "Aún no hay publicaciones." }[locale] ?? "…";
+---
+<section class:list={["easy-section", "easy-blog", blog?.look !== "plain" && "easy-section--card"]}>
+  <div class={blog?.look !== "plain" ? "easy-card" : undefined}>
+  <header class="easy-blog__head" data-tina-field={blog ? tinaField(blog) : undefined}>
+    <h1 class="easy-text easy-text--heading" data-tina-field={blog ? tinaField(blog, trName("title", lang)) : undefined}>{title}</h1>
+    {intro && <p class="easy-text easy-text--body" data-tina-field={tinaField(blog, trName("description", lang))}>{intro}</p>}
+    <p class="easy-blog__rss easy-text easy-text--small">
+      <a href={rss}><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M5 3a16 16 0 0 1 16 16h-3A13 13 0 0 0 5 6zm0 6a10 10 0 0 1 10 10h-3a7 7 0 0 0-7-7zm2 7a2 2 0 1 1 0 4 2 2 0 0 1 0-4"/></svg>{subscribe}</a>
+    </p>
+  </header>
+  {posts.length ? <PostList items={posts} look="cards" showDate showSummary locale={locale} /> : <p class="easy-text easy-text--body">{empty}</p>}
+  </div>
+</section>

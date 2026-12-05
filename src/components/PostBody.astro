@@ -1,0 +1,44 @@
+---
+/** One blog post: back link, cover, title, date and the text. Rendered at build time and re-rendered while editing. */
+import { tinaField } from "@tinacms/astro/tina-field";
+import RichText from "./RichText.astro";
+import { formatDate } from "../blog";
+import { localHref, tr, trName } from "../i18n";
+
+interface Props {
+  post?: any;
+  /** Set on pages in an extra language, e.g. "es". */
+  lang?: string;
+  /** Language code for the date. */
+  locale?: string;
+  /** Site settings → Blog → Blog title. */
+  blogTitle?: string;
+  /** Site settings → Blog → Look: in a card (default) or on the background. */
+  card?: boolean;
+}
+const { post, lang, locale = "en", blogTitle = "Blog", card = true } = Astro.props;
+---
+{post && (
+  <section class:list={["easy-section", card && "easy-section--card easy-section--narrow"]}>
+  <article class:list={["easy-article", card && "easy-card"]}>
+    <p class="easy-home-link"><a href={localHref("/blog", lang)}>← {blogTitle}</a></p>
+    <header class="easy-article__head">
+      {(post.date || post.draft) && (
+        <p class="easy-article__meta easy-text easy-text--label" data-tina-field={tinaField(post, "date")}>
+          {post.draft && <span class="easy-post__badge">Draft</span>}
+          {post.date && <time datetime={new Date(post.date).toISOString()}>{formatDate(post.date, locale)}</time>}
+        </p>
+      )}
+      <h1 class="easy-text easy-text--heading" data-tina-field={tinaField(post, trName("title", lang))}>{tr(post, "title", lang)}</h1>
+    </header>
+    {post.cover && (
+      <figure class="easy-article__cover" data-tina-field={tinaField(post, "cover")}>
+        <img src={post.cover} alt={tr(post, "alt", lang) ?? ""} />
+      </figure>
+    )}
+    <div class="easy-text easy-text--body easy-prose" data-tina-field={tinaField(post, trName("body", lang))}>
+      <RichText content={tr(post, "body", lang)} />
+    </div>
+  </article>
+  </section>
+)}

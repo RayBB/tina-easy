@@ -1,0 +1,37 @@
+---
+/** Contact links as icons. Shape and colour come from Theme → Contact icons. */
+import Icon from "./Icon.astro";
+import { brandColors, contactHref, contactLabels } from "./contact";
+
+interface Props {
+  links?: any[] | null;
+  phoneDial?: string | null;
+  /** In the editor: the Tina field of link number i, so clicking an icon opens that link. */
+  fieldFor?: (i: number) => string;
+}
+const { links, phoneDial, fieldFor } = Astro.props;
+// Keep each link's position in the list, so the editor opens the right one.
+const items = (links ?? [])
+  .map((l: any, i: number) => ({ i, kind: l?.kind as string, href: l ? contactHref(l.kind, l.url, phoneDial) : null }))
+  .filter((l) => l.href);
+/** Black-logo services (X, TikTok…) follow the theme's text colour so they show on dark pages too. */
+const brandStyle = (kind: string) => {
+  const c = brandColors[kind];
+  if (!c) return undefined;
+  return c === "mono" ? "--brand: var(--easy-text); --brand-fg: var(--easy-background)" : `--brand: ${c}`;
+};
+---
+{items.length > 0 && (
+  <ul class="easy-icons">
+    {items.map((l) => (
+      <li data-tina-field={fieldFor?.(l.i)}>
+        <a
+          href={l.href}
+          aria-label={contactLabels[l.kind] ?? l.kind}
+          title={contactLabels[l.kind] ?? l.kind}
+          style={brandStyle(l.kind)}
+        ><Icon name={l.kind === "sms" ? "message" : l.kind} /></a>
+      </li>
+    ))}
+  </ul>
+)}

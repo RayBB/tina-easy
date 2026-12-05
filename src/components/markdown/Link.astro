@@ -1,0 +1,15 @@
+---
+/**
+ * Link override for <TinaMarkdown>. Tina's default sanitizer only allows
+ * http(s), mailto and relative links; this site needs tel: and sms: links
+ * for the phone number too.
+ */
+import { sanitizeHref } from "@tinacms/astro/sanitize";
+
+interface Props {
+  url?: string;
+}
+const { url = "" } = Astro.props;
+const href = /^(tel|sms):\+?[\d\-\s().]+$/i.test(url.trim()) ? url.trim() : sanitizeHref(url);
+---
+<a href={href}><slot /></a>

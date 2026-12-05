@@ -1,0 +1,27 @@
+---
+/** Site footer: contact icons, an optional menu and a line of text, all from Site settings. */
+import { tinaField } from "@tinacms/astro/tina-field";
+import ContactIcons from "./ContactIcons.astro";
+import { localHref, tr, trName } from "../i18n";
+
+/** `lang` is set on pages in an extra language (e.g. "es"). */
+const { settings, lang } = Astro.props as { settings?: any; lang?: string | null };
+const text = tr(settings, "footerText", lang) || `© ${new Date().getFullYear()} ${settings?.businessName ?? ""}. All rights reserved.`;
+---
+{!settings?.hideFooter && (
+<footer class="easy-section easy-section--line easy-gap--medium easy-align--center easy-footer">
+  <div class="easy-columns"><div class="easy-column">
+    <div class="easy-el" data-tina-field={settings ? tinaField(settings, "links") : undefined}>
+      <ContactIcons links={settings?.links} phoneDial={settings?.phoneDial} fieldFor={settings ? (i: number) => tinaField(settings, "links", i) : undefined} />
+    </div>
+    {(settings?.footerLinks ?? []).some((l: any) => l?.link) && (
+      <nav class="easy-el easy-footer__menu" aria-label="Footer">
+        {(settings.footerLinks as any[]).map((l, i) => l?.link && (
+          <a href={localHref(l.link, lang)} data-tina-field={tinaField(settings, "footerLinks", i)}>{tr(l, "label", lang)}</a>
+        ))}
+      </nav>
+    )}
+    <p class="easy-el easy-text easy-text--small" data-tina-field={settings ? tinaField(settings, trName("footerText", lang)) : undefined}>{text}</p>
+  </div></div>
+</footer>
+)}

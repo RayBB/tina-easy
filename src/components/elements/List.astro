@@ -1,0 +1,21 @@
+---
+import { effects } from "../effects";
+import { tinaField } from "@tinacms/astro/tina-field";
+import RichText from "../RichText.astro";
+import Icon from "../Icon.astro";
+import { tr, trName } from "../../i18n";
+
+const { el, lang } = Astro.props as { el: any; lang?: string };
+const marker = el.marker || "dot";
+const Tag = marker === "number" ? "ol" : "ul";
+const items = (el.items ?? []).filter(Boolean);
+const fx = effects(el);
+---
+<Tag class:list={["easy-el", "easy-list", `easy-list--${marker}`, ...fx.classes]} style={fx.style.join("; ") || undefined} data-tina-field={tinaField(el)}>
+  {items.map((item: any) => (
+    <li data-tina-field={tinaField(item, trName("text", lang))}>
+      {marker === "check" && <span class="easy-list__mark"><Icon name="check" /></span>}
+      <div class="easy-list__body"><RichText content={tr(item, "text", lang)} /></div>
+    </li>
+  ))}
+</Tag>

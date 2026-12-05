@@ -1,0 +1,13 @@
+declare module "virtual:tina-easy/elements" {
+  const elements: Record<string, (props: { el: any; phoneDial?: string | null; links?: any[] | null; lang?: string; alternates?: import("./i18n").Alternate[]; posts?: import("./blog").PostItem[] }) => any>;
+  export default elements;
+}
+
+/** The site's own setup, from tinaEasy({ languages, blog }) and its generated Tina client. */
+declare module "virtual:tina-easy/site" {
+  /** The site's generated Tina client (tina/__generated__/client). */
+  export const client: any;
+  /** Main language first; empty on one-language sites. */
+  export const languages: string[];
+  export const blog: boolean;
+}
