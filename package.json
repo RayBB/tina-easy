@@ -1,6 +1,6 @@
 {
   "name": "tina-easy",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "A Carrd-style page builder for TinaCMS + Astro: sections, elements, a live Theme and background patterns, with guardrails.",
   "type": "module",
   "private": true,

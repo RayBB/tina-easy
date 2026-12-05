@@ -4,6 +4,12 @@ Tina Easy was called tina-page-kit until 0.6.0. Entries before 0.6.0 use the old
 
 Versions follow [semantic versioning](https://semver.org). Field names in the schema are stored in sites' content, so renaming or removing one is a breaking (major) change.
 
+## 0.6.1 (2026-12-05)
+
+### Fixed
+
+- Canonical, social and language links used the built file's name on sites that set Astro's `build.format: "file"` (`/friends.html`, `/index.html`). They now use the clean address (`/friends`, `/`).
+
 ## 0.6.0 (2026-12-05)
 
 Renamed to **Tina Easy**. Breaking for site setup, not for content: content files don't change.

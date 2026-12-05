@@ -63,7 +63,7 @@ Young and used on a few small sites. The version is below 1.0: content stays com
 Tina Easy isn't on npm yet. Depend on it through git:
 
 ```json
-"dependencies": { "tina-easy": "github:RayBB/tina-easy#v0.6.0" }
+"dependencies": { "tina-easy": "github:RayBB/tina-easy#v0.6.1" }
 ```
 
 Peer dependencies: `astro` 6, `@tinacms/astro` 0.8+, `tinacms` 3.15+, `react` (admin build only). Live editing needs an Astro adapter for the one on-demand route (the Node adapter works locally).

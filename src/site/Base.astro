@@ -33,8 +33,9 @@ interface Props {
   noindex?: boolean;
 }
 const { title, description, socialImage, focus = "page", lang, extra, noindex = false } = Astro.props;
-const alternates = Astro.props.alternates ?? pathAlternates(Astro.url.pathname, languages);
-const path = Astro.url.pathname;
+// The page's clean address: /friends, not /friends.html (sites built with build.format "file").
+const path = Astro.url.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
+const alternates = Astro.props.alternates ?? pathAlternates(path, languages);
 const canonical = new URL(path, Astro.site).href;
 const settings = (await getSettings(focus === "settings")).data?.settings ?? null;
 const theme = (await getTheme(focus === "theme")).data?.theme ?? null;
