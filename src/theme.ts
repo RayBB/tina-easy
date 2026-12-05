@@ -128,6 +128,16 @@ export function backgroundVars(bg: Background | null | undefined): string {
   return Object.entries(vars).map(([k, v]) => `${k}: ${v};`).join(" ");
 }
 
+/** A solid colour for the document behind the page: the page background's base
+ *  colour, so browser chrome that samples the page (Safari's tab bar, some
+ *  Android browsers) and the overscroll area match the site rather than the
+ *  card colour (often white). */
+export function pageBackgroundColor(theme: Theme | null | undefined): string {
+  const bg = theme?.background;
+  const fallback = theme?.colors?.background || "#111111";
+  return (bg?.type === "color" || bg?.type === "gradient") && bg?.color ? bg.color : fallback;
+}
+
 /** All theme CSS custom properties, for a `:root { ... }` rule. */
 export function themeVars(theme: Theme | null | undefined): string {
   const t = theme ?? {};
@@ -139,6 +149,7 @@ export function themeVars(theme: Theme | null | undefined): string {
   };
   const v: Record<string, string> = {
     "--easy-background": colors.background,
+    "--easy-page-bg": pageBackgroundColor(t),
     "--easy-text": colors.text,
     "--easy-muted": colors.muted,
     "--easy-accent": colors.accent,

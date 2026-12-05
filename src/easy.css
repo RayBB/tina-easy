@@ -4,7 +4,7 @@
  */
 *, *::before, *::after { box-sizing: border-box; }
 
-html { font-size: calc(18pt * var(--easy-scale, 1)); }
+html { font-size: calc(18pt * var(--easy-scale, 1)); background-color: var(--easy-page-bg, var(--easy-background)); }
 @media (max-width: 1680px) { html { font-size: calc(13pt * var(--easy-scale, 1)); } }
 @media (max-width: 736px) { html { font-size: calc(12pt * var(--easy-scale, 1)); } }
 @media (max-width: 360px) { html { font-size: calc(11pt * var(--easy-scale, 1)); } }
@@ -14,7 +14,7 @@ body {
   min-width: 320px;
   overflow-x: hidden;
   overflow-wrap: break-word;
-  background-color: var(--easy-background);
+  background-color: var(--easy-page-bg, var(--easy-background));
   color: var(--easy-text);
   font-family: var(--easy-font-body);
   line-height: 1;
