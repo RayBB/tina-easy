@@ -7,6 +7,7 @@
 import { tinaField } from "@tinacms/astro/tina-field";
 import { effects } from "../effects";
 import { tr } from "../../i18n";
+import { imgAttrs } from "../../images";
 
 const { el, lang } = Astro.props as { el: any; lang?: string };
 const images = (el.images ?? []).filter(Boolean);
@@ -37,12 +38,12 @@ const classes = [
     const caption = tr(img, "caption", lang);
     return lightbox ? (
       <button type="button" class="easy-gallery__open" data-index={i} data-tina-field={tinaField(img)}>
-        <img src={img.src} alt={alt} loading="lazy" decoding="async" />
+        <img {...imgAttrs(img.src, "(max-width: 736px) 50vw, 33vw", Astro.isPrerendered)} alt={alt} loading="lazy" decoding="async" />
         {caption && <span class="easy-gallery__caption">{caption}</span>}
       </button>
     ) : (
       <figure class="easy-gallery__photo" data-tina-field={tinaField(img)}>
-        <img src={img.src} alt={alt} loading="lazy" decoding="async" />
+        <img {...imgAttrs(img.src, "(max-width: 736px) 50vw, 33vw", Astro.isPrerendered)} alt={alt} loading="lazy" decoding="async" />
         {caption && <figcaption class="easy-gallery__caption">{caption}</figcaption>}
       </figure>
     );
@@ -81,7 +82,7 @@ const classes = [
       const show = (n) => {
         i = (n + openers.length) % openers.length;
         const photo = openers[i].querySelector("img");
-        img.src = photo.src;
+        img.src = photo.dataset.full || photo.currentSrc || photo.src;
         img.alt = photo.alt;
         if (caption) caption.textContent = openers[i].querySelector(".easy-gallery__caption")?.textContent || "";
         if (count) count.textContent = `${i + 1} / ${openers.length}`;

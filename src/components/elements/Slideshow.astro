@@ -7,6 +7,7 @@
 import { tinaField } from "@tinacms/astro/tina-field";
 import { effects } from "../effects";
 import { tr } from "../../i18n";
+import { imgAttrs } from "../../images";
 
 const { el, lang } = Astro.props as { el: any; lang?: string };
 const images = (el.images ?? []).filter(Boolean);
@@ -36,7 +37,7 @@ const classes = [
         const caption = tr(img, "caption", lang);
         return (
           <div class="easy-slideshow__slide" data-tina-field={tinaField(img)}>
-            <img src={img.src} alt={tr(img, "alt", lang) ?? ""} loading="lazy" decoding="async" />
+            <img {...imgAttrs(img.src, "(max-width: 736px) 100vw, 75vw", Astro.isPrerendered)} alt={tr(img, "alt", lang) ?? ""} loading="lazy" decoding="async" />
             {caption && <p class="easy-slideshow__caption">{caption}</p>}
           </div>
         );

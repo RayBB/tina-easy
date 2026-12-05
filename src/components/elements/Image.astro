@@ -7,6 +7,7 @@
 import { tinaField } from "@tinacms/astro/tina-field";
 import { effects } from "../effects";
 import { localHref, tr } from "../../i18n";
+import { imgAttrs } from "../../images";
 
 const { el, lang } = Astro.props as { el: any; lang?: string };
 const frame = el.frame || "none";
@@ -53,7 +54,7 @@ const Wrap = el.link ? "a" : "div";
   <Wrap class="easy-image__inner" href={el.link ? localHref(el.link, lang) : undefined} data-tina-field={tinaField(el, "src")}>
     {el.src ? (
       <img
-        src={el.src}
+        {...imgAttrs(el.src, a.edge ? "100vw" : "(max-width: 736px) 100vw, 50vw", Astro.isPrerendered)}
         alt={tr(el, "alt", lang) ?? ""}
         loading="lazy"
         decoding="async"

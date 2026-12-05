@@ -10,4 +10,6 @@ declare module "virtual:tina-easy/site" {
   /** Main language first; empty on one-language sites. */
   export const languages: string[];
   export const blog: boolean;
+  /** "cloudflare": pictures go through Cloudflare's image resizing (see images.ts). */
+  export const images: "cloudflare" | null;
 }

@@ -52,13 +52,18 @@ const builtIn = {
  * `client`: where the site's generated Tina client is, from the project root.
  * Default: tina/__generated__/client.
  *
- * @param {{ elements?: Record<string, string>, languages?: string[], blog?: boolean, client?: string }} [options]
+ * `images`: "cloudflare" serves pictures through Cloudflare's image resizing:
+ * a few sizes per picture, AVIF/WebP for browsers that take them. Needs the
+ * site on its own domain on Cloudflare, with Images → Transformations turned
+ * on for it (see images.ts). Default: off, pictures as uploaded.
+ *
+ * @param {{ elements?: Record<string, string>, languages?: string[], blog?: boolean, client?: string, images?: "cloudflare" }} [options]
  */
 export default function tinaEasy(options = {}) {
   return {
     name: "tina-easy",
     hooks: {
-      "astro:config:setup": ({ config, updateConfig, injectRoute }) => {
+      "astro:config:setup": ({ config, command, updateConfig, injectRoute }) => {
         const root = fileURLToPath(config.root);
         const here = path.dirname(fileURLToPath(import.meta.url));
         /** @type {Record<string, string>} */
@@ -96,7 +101,9 @@ export default function tinaEasy(options = {}) {
         const siteCode =
           `export { default as client } from ${JSON.stringify(client)};\n` +
           `export const languages = ${JSON.stringify(options.languages ?? [])};\n` +
-          `export const blog = ${JSON.stringify(blog)};\n`;
+          `export const blog = ${JSON.stringify(blog)};\n` +
+          // Resized pictures only in `astro build`: `astro dev` has no /cdn-cgi/image.
+          `export const images = ${JSON.stringify(options.images === "cloudflare" && command === "build" ? "cloudflare" : null)};\n`;
 
         updateConfig({
           vite: {
