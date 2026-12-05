@@ -319,6 +319,7 @@ const sectionFields = (elementTemplates: Template[]): TinaField[] => [
   onOff("narrow", "Narrower", "Makes the section (or card) about three-quarters of the page width, centred."),
   select("layout", "Layout", layoutOptions, "With more than one column, add “⇥ Next column” elements to split the content."),
   toggle("align", "Alignment", alignOptions),
+  toggle("alignOnPhones", "Alignment on phones", [{ value: "same", label: "Same" }, ...alignOptions], "E.g. text on the left on big screens, centred on phones."),
   toggle("valign", "Columns line up at", [
     { value: "top", label: "Top" },
     { value: "center", label: "Middle" },

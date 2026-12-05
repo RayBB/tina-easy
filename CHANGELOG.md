@@ -4,6 +4,12 @@ Tina Easy was called tina-page-kit until 0.6.0. Entries before 0.6.0 use the old
 
 Versions follow [semantic versioning](https://semver.org). Field names in the schema are stored in sites' content, so renaming or removing one is a breaking (major) change.
 
+## 0.8.0 (2026-12-05)
+
+### Added
+
+- Section setting **Alignment on phones** (`alignOnPhones`: same, left, center or right): e.g. text on the left on big screens and centred on phones, as Carrd does.
+
 ## 0.7.1 (2026-12-05)
 
 ### Fixed

@@ -46,6 +46,7 @@ const classes = [
   section.narrow ? "easy-section--narrow" : "",
   `easy-gap--${section.gap || "medium"}`,
   `easy-align--${section.align || "center"}`,
+  section.alignOnPhones && section.alignOnPhones !== "same" && section.alignOnPhones !== (section.align || "center") ? `easy-phone-align--${section.alignOnPhones}` : "",
   `easy-valign--${section.valign || "top"}`,
   section.line && index > 0 ? "easy-section--line" : "",
   section.reverseOnPhones ? "easy-section--reverse" : "",

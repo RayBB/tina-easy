@@ -180,6 +180,17 @@ main.easy-page {
 @media (max-width: 736px) {
   .easy-columns { grid-template-columns: 1fr; gap: 3rem; }
   .easy-section--reverse .easy-column:first-child { order: 2; }
+
+  /* Section "Alignment on phones": replaces the section's alignment on small screens. */
+  .easy-section.easy-phone-align--left { text-align: left; }
+  .easy-section.easy-phone-align--center { text-align: center; }
+  .easy-section.easy-phone-align--right { text-align: right; }
+  .easy-section.easy-phone-align--left .easy-column { align-items: flex-start; }
+  .easy-section.easy-phone-align--center .easy-column { align-items: center; }
+  .easy-section.easy-phone-align--right .easy-column { align-items: flex-end; }
+  .easy-section.easy-phone-align--left .easy-buttons, .easy-section.easy-phone-align--left .easy-icons { justify-content: flex-start; }
+  .easy-section.easy-phone-align--center .easy-buttons, .easy-section.easy-phone-align--center .easy-icons { justify-content: center; }
+  .easy-section.easy-phone-align--right .easy-buttons, .easy-section.easy-phone-align--right .easy-icons { justify-content: flex-end; }
 }
 
 /* ---------- Text ---------- */
