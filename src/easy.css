@@ -26,7 +26,8 @@ body {
   min-height: 100svh;
 }
 
-img { display: block; max-width: 100%; }
+/* height: auto keeps a picture's shape when only its width is set (pictures carry width and height attributes). */
+img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
 
 /* ---------- Backgrounds (page and section) ---------- */

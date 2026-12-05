@@ -1,5 +1,5 @@
 declare module "virtual:tina-easy/elements" {
-  const elements: Record<string, (props: { el: any; phoneDial?: string | null; links?: any[] | null; lang?: string; alternates?: import("./i18n").Alternate[]; posts?: import("./blog").PostItem[] }) => any>;
+  const elements: Record<string, (props: { el: any; phoneDial?: string | null; links?: any[] | null; lang?: string; alternates?: import("./i18n").Alternate[]; posts?: import("./blog").PostItem[]; priority?: import("./images").Priority }) => any>;
   export default elements;
 }
 
@@ -12,4 +12,6 @@ declare module "virtual:tina-easy/site" {
   export const blog: boolean;
   /** "cloudflare": pictures go through Cloudflare's image resizing (see images.ts). */
   export const images: "cloudflare" | null;
+  /** Width and height of each picture in public/, by address ("/uploads/a.jpg"). Empty outside `astro build`. */
+  export const imageSizes: Record<string, [number, number]>;
 }

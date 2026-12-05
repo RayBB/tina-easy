@@ -13,8 +13,10 @@ interface Props {
   lang?: string | null;
   alternates?: import("../i18n").Alternate[];
   posts?: import("../blog").PostItem[];
+  /** How soon its pictures load; set on pictures in the page's first section. */
+  priority?: import("../images").Priority;
 }
-const { el, kind, phoneDial, links, lang, alternates, posts } = Astro.props;
+const { el, kind, phoneDial, links, lang, alternates, posts, priority } = Astro.props;
 const Component = elements[kind];
 ---
-{Component ? <Component el={el} phoneDial={phoneDial} links={links} lang={lang ?? undefined} alternates={alternates} posts={posts} /> : import.meta.env.DEV && <p class="easy-el">Unknown element “{kind}”: register it in tinaEasy({"{"} elements {"}"}).</p>}
+{Component ? <Component el={el} phoneDial={phoneDial} links={links} lang={lang ?? undefined} alternates={alternates} posts={posts} priority={priority} /> : import.meta.env.DEV && <p class="easy-el">Unknown element “{kind}”: register it in tinaEasy({"{"} elements {"}"}).</p>}

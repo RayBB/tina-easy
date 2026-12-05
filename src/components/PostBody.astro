@@ -4,7 +4,7 @@ import { tinaField } from "@tinacms/astro/tina-field";
 import RichText from "./RichText.astro";
 import { formatDate } from "../blog";
 import { localHref, tr, trName } from "../i18n";
-import { imgAttrs } from "../images";
+import { imgAttrs, loadingAttrs } from "../images";
 
 interface Props {
   post?: any;
@@ -34,7 +34,7 @@ const { post, lang, locale = "en", blogTitle = "Blog", card = true } = Astro.pro
     </header>
     {post.cover && (
       <figure class="easy-article__cover" data-tina-field={tinaField(post, "cover")}>
-        <img {...imgAttrs(post.cover, "(max-width: 900px) 100vw, 900px", Astro.isPrerendered)} alt={tr(post, "alt", lang) ?? ""} />
+        <img {...imgAttrs(post.cover, "(max-width: 900px) 100vw, 900px", Astro.isPrerendered)} alt={tr(post, "alt", lang) ?? ""} {...loadingAttrs("high")} />
       </figure>
     )}
     <div class="easy-text easy-text--body easy-prose" data-tina-field={tinaField(post, trName("body", lang))}>

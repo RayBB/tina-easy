@@ -13,7 +13,7 @@
  * on the site's own domain (the zone needs Images → Transformations turned
  * on), not on *.workers.dev.
  */
-import { images } from "virtual:tina-easy/site";
+import { images, imageSizes } from "virtual:tina-easy/site";
 
 const WIDTHS = [400, 800, 1200, 1600, 2000];
 const QUALITY = 75;
@@ -37,6 +37,9 @@ function resizable(src: unknown, prerendered: boolean): src is string {
 
 export interface ImgAttrs {
   src: string;
+  /** The picture's own size, so the browser keeps its space before it loads. */
+  width?: number;
+  height?: number;
   srcset?: string;
   sizes?: string;
   /** The biggest version, for the gallery's photo viewer. */
@@ -62,13 +65,39 @@ const FALLBACK =
  * the right width before the page is laid out.
  */
 export function imgAttrs(src: string, sizes: string, prerendered: boolean): ImgAttrs {
-  if (!resizable(src, prerendered)) return { src };
+  const size = typeof src === "string" ? (imageSizes[src] ?? imageSizes[safeDecode(src)]) : undefined;
+  const dims = size ? { width: size[0], height: size[1] } : {};
+  if (!resizable(src, prerendered)) return { src, ...dims };
   return {
     src: resized(src, 1200),
+    ...dims,
     srcset: WIDTHS.map((w) => `${resized(src, w)} ${w}w`).join(", "),
     sizes,
     "data-full": resized(src, WIDTHS[WIDTHS.length - 1]),
     "data-orig": src,
     onerror: FALLBACK,
   };
+}
+
+function safeDecode(s: string): string {
+  try {
+    return decodeURI(s);
+  } catch {
+    return s;
+  }
+}
+
+/**
+ * How soon a picture loads. Pictures further down the page wait until the
+ * visitor scrolls near them (the default); those in a page's first section
+ * load straight away ("eager"), and the first of them ahead of everything
+ * else ("high"), since it is usually the biggest thing on screen as the page
+ * opens (what Google measures as Largest Contentful Paint).
+ */
+export type Priority = "high" | "eager" | undefined;
+
+export function loadingAttrs(priority?: Priority): { loading?: "lazy"; decoding?: "async"; fetchpriority?: "high" } {
+  if (priority === "high") return { fetchpriority: "high" };
+  if (priority === "eager") return { decoding: "async" };
+  return { loading: "lazy", decoding: "async" };
 }

@@ -4,6 +4,18 @@ Tina Easy was called tina-page-kit until 0.6.0. Entries before 0.6.0 use the old
 
 Versions follow [semantic versioning](https://semver.org). Field names in the schema are stored in sites' content, so renaming or removing one is a breaking (major) change.
 
+## 0.9.0 (2026-12-05)
+
+### Added
+
+- **Site settings → Business details (for Google)** (`business`): kind of business, address (the street can stay empty for businesses that go to their customers), areas served, opening hours, price range, year founded, email and other pages about the business. When switched on, the home page carries it as schema.org JSON-LD (`LocalBusiness` or the kind chosen) for search engines and maps. Not shown to visitors.
+- Pictures carry their `width` and `height`, measured from the files in `public/` during `astro build`, so the page no longer jumps as they load.
+- Pictures in a page's first section load straight away, and the first one with `fetchpriority="high"`; a post's cover picture too. Pictures further down still load lazily. Element components receive a `priority` prop (`"high"`, `"eager"` or undefined) for this.
+
+### Changed
+
+- `img` elements get `height: auto` in `easy.css`, so a picture with width and height attributes keeps its shape wherever only its width is set. A site's own CSS that sizes pictures by width alone keeps working.
+
 ## 0.8.3 (2026-12-05)
 
 - Phones: a new header layout. The site name splits into even lines next to the language switch (top right), and the menu gets its own strip under a thin line, in small capitals, with the current page underlined under the word. Links that don't fit scroll sideways.

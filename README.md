@@ -121,6 +121,14 @@ It needs the site on its own domain on Cloudflare, with **Images → Transformat
 
 On Cloudflare Workers, also set the adapter's `prerenderEnvironment: "node"`, so built pages use the site's own picture addresses (`/uploads/…`) and the content of the commit being built.
 
+## Pictures load without the page jumping
+
+Every built page gives its pictures their width and height (read from the files in `public/` during `astro build`), so the browser keeps their space before they arrive. Pictures in a page's first section load straight away, the first of them with high priority, because it is usually the biggest thing on screen as the page opens (Google's Largest Contentful Paint). Pictures further down still wait until the visitor scrolls near them.
+
+## Business details for search engines
+
+**Site settings → Business details (for Google)** describes the business to search engines and maps: its kind, town (and street, if customers visit), areas served, opening hours and other pages about it. With **Tell search engines about the business** on, the home page carries it as [schema.org](https://schema.org/LocalBusiness) data (JSON-LD), which [Google reads for local businesses](https://developers.google.com/search/docs/appearance/structured-data/local-business). Visitors don't see it. The phone number comes from Site settings, the description from the home page's Google description unless one is given, and social links in Contact links are listed as the business's other pages. Keep it the same as the business's Google profile.
+
 ## Languages
 
 A site can have several languages: one page, one layout, the words in pairs.
@@ -151,7 +159,7 @@ Posts live in `src/content/posts` and appear at /blog/<file name>, newest first,
    ```
 
 2. Register it: `easyCollections({ pages: { extraElements: [quoteElement] } })`.
-3. Give it a component: `tinaEasy({ elements: { quote: "./src/easy/Quote.astro" } })`. The component gets `{ el, phoneDial, links, lang, alternates, posts }` (`lang` is set on pages in an extra language). Style it with the theme's CSS variables (`--easy-accent`, `.easy-text--subheading`, …) and it follows the Theme.
+3. Give it a component: `tinaEasy({ elements: { quote: "./src/easy/Quote.astro" } })`. The component gets `{ el, phoneDial, links, lang, alternates, posts, priority }` (`lang` is set on pages in an extra language; `priority` says how soon a picture in it should load, see `loadingAttrs` in images.ts). Style it with the theme's CSS variables (`--easy-accent`, `.easy-text--subheading`, …) and it follows the Theme.
 
 The same `elements` option replaces a built-in: `tinaEasy({ elements: { image: "./src/easy/MyImage.astro" } })`.
 

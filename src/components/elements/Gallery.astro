@@ -7,9 +7,11 @@
 import { tinaField } from "@tinacms/astro/tina-field";
 import { effects } from "../effects";
 import { tr } from "../../i18n";
-import { imgAttrs } from "../../images";
+import { imgAttrs, loadingAttrs, type Priority } from "../../images";
 
-const { el, lang } = Astro.props as { el: any; lang?: string };
+const { el, lang, priority } = Astro.props as { el: any; lang?: string; priority?: Priority };
+// In a page's first section, the first row or so loads straight away; the rest waits for scrolling.
+const loadingOf = (i: number) => loadingAttrs(i === 0 ? priority : priority && i < 4 ? "eager" : undefined);
 const images = (el.images ?? []).filter(Boolean);
 const shape = el.shape || "square";
 const lightbox = el.lightbox !== false;
@@ -38,12 +40,12 @@ const classes = [
     const caption = tr(img, "caption", lang);
     return lightbox ? (
       <button type="button" class="easy-gallery__open" data-index={i} data-tina-field={tinaField(img)}>
-        <img {...imgAttrs(img.src, "(max-width: 736px) 50vw, 33vw", Astro.isPrerendered)} alt={alt} loading="lazy" decoding="async" />
+        <img {...imgAttrs(img.src, "(max-width: 736px) 50vw, 33vw", Astro.isPrerendered)} alt={alt} {...loadingOf(i)} />
         {caption && <span class="easy-gallery__caption">{caption}</span>}
       </button>
     ) : (
       <figure class="easy-gallery__photo" data-tina-field={tinaField(img)}>
-        <img {...imgAttrs(img.src, "(max-width: 736px) 50vw, 33vw", Astro.isPrerendered)} alt={alt} loading="lazy" decoding="async" />
+        <img {...imgAttrs(img.src, "(max-width: 736px) 50vw, 33vw", Astro.isPrerendered)} alt={alt} {...loadingOf(i)} />
         {caption && <figcaption class="easy-gallery__caption">{caption}</figcaption>}
       </figure>
     );

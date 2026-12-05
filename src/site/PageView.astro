@@ -12,6 +12,7 @@ import PageBody from "./PageBody.astro";
 import { pageAlternates, tr } from "../i18n";
 import { extraLanguage, getPage, mainLanguage, postItems, readSettings, type EditFocus } from "./data";
 import { islands } from "./islands";
+import { businessData, jsonLd } from "../business";
 
 interface Props {
   slug: string;
@@ -32,8 +33,20 @@ const title = tr(data?.seo, "title", extra) || (slug === "home" || !pageTitle ? 
 const params: Record<string, string> = { slug };
 if (focus !== "page") params.focus = focus;
 if (extra) params.lang = extra;
+// Business details for search engines, on the home page in the main language.
+const abs = (src: unknown) => (typeof src === "string" && src ? new URL(src, Astro.site).href : undefined);
+const businessLd =
+  slug === "home" && focus === "page" && !extra && !data?.seo?.hideFromSearch
+    ? businessData(settings, {
+        url: new URL("/", Astro.site).href,
+        description: tr(data?.seo, "description") ?? undefined,
+        image: abs(data?.seo?.socialImage),
+        logo: abs(settings?.header?.logo || settings?.favicon),
+      })
+    : null;
 ---
 <Base title={title} description={tr(data?.seo, "description", extra) ?? ""} socialImage={data?.seo?.socialImage ?? undefined} focus={focus} lang={lang ?? main} extra={extra} alternates={alternates} noindex={slug === "404" || !!data?.seo?.hideFromSearch}>
+  {businessLd && <script slot="head" type="application/ld+json" is:inline set:html={jsonLd(businessLd)} />}
   <TinaIsland name="page" wrapper={islands.page.wrapper} params={params} primary={focus === "page"}>
     <PageBody data={data} settings={settings} lang={extra} alternates={alternates} posts={posts} />
   </TinaIsland>

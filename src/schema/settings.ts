@@ -92,6 +92,60 @@ const headerField: TinaField = {
     onOff("sticky", "Stay at the top when scrolling"),
   ],
 };
+export const businessTypes = [
+  { value: "LocalBusiness", label: "Local business (any other kind)" },
+  { value: "Store", label: "Shop" },
+  { value: "ProfessionalService", label: "Professional service" },
+  { value: "HomeAndConstructionBusiness", label: "Home services and trades" },
+  { value: "HealthAndBeautyBusiness", label: "Health and beauty" },
+  { value: "Restaurant", label: "Restaurant" },
+  { value: "CafeOrCoffeeShop", label: "Café" },
+  { value: "LodgingBusiness", label: "Lodging" },
+  { value: "EntertainmentBusiness", label: "Entertainment" },
+  { value: "Organization", label: "Organization (not a local business)" },
+];
+
+const dayOptions = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((d) => ({ value: d, label: d }));
+
+/**
+ * Facts about the business for search engines and maps, written into the home
+ * page as schema.org data (see business.ts). Visitors don't see it.
+ */
+const businessField: TinaField = {
+  type: "object",
+  name: "business",
+  label: "Business details (for Google)",
+  description: "Tells Google, Bing and maps what the business is, where it works and when it's open. Not shown on the page. Keep it the same as the business's Google profile.",
+  fields: [
+    onOff("show", "Tell search engines about the business"),
+    select("type", "Kind of business", businessTypes),
+    { type: "string", name: "description", label: "Short description", description: "Leave empty to use the home page's Google description.", ui: { component: "textarea" } as any },
+    { type: "string", name: "street", label: "Street address", description: "Leave empty if customers don't come to you (you go to them, or sell online)." },
+    { type: "string", name: "town", label: "Town or city" },
+    { type: "string", name: "region", label: "State or region", description: "e.g. FL" },
+    { type: "string", name: "postalCode", label: "ZIP or postal code" },
+    { type: "string", name: "country", label: "Country", description: "Two-letter code, e.g. US or CO." },
+    { type: "string", name: "areaServed", label: "Areas served", list: true, description: "Towns, counties or regions, one per line, e.g. “Citrus County, FL”." },
+    {
+      type: "object",
+      name: "hours",
+      label: "Opening hours",
+      list: true,
+      description: "Leave empty if you work by appointment only.",
+      ui: { itemProps: (item: any) => ({ label: `${(item?.days ?? []).map((d: string) => d.slice(0, 3)).join(", ") || "Days"}  ${item?.opens || "?"}–${item?.closes || "?"}` }) },
+      fields: [
+        { type: "string", name: "days", label: "Days", list: true, options: dayOptions },
+        { type: "string", name: "opens", label: "Opens", description: "e.g. 10:00 or 10am" },
+        { type: "string", name: "closes", label: "Closes", description: "e.g. 20:00 or 8pm" },
+      ],
+    },
+    { type: "string", name: "priceRange", label: "Price range (optional)", description: "e.g. $$ or “Free quotes”." },
+    { type: "string", name: "founded", label: "Year founded (optional)", description: "e.g. 1999" },
+    { type: "string", name: "email", label: "Email (optional)" },
+    { type: "string", name: "profiles", label: "Other pages about the business", list: true, description: "Its Google Maps listing, Facebook, Yelp… (full https:// addresses). Social links in Contact links are added on their own." },
+  ],
+};
+
 export interface SettingsCollectionOptions {
   /** Folder holding the single settings file. Default "src/content/settings". */
   path?: string;
@@ -130,6 +184,7 @@ export const settingsCollection = ({ path = "src/content/settings", previewPath 
       "Browser colour",
       "Tints the browser's address bar on phones. Leave empty to match the page background from the Theme.",
     ),
+    businessField,
     select("language", "Language of the site", languageOptions, "Helps screen readers, browser translation and search engines. Default English. On a site with several languages the first one listed in its setup is the main language instead."),
     {
       type: "object",

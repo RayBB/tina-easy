@@ -26,6 +26,12 @@ const kind = (el: any) => {
   return t.charAt(0).toLowerCase() + t.slice(1);
 };
 
+// The first section is on screen as the page opens: its pictures load straight
+// away, and the first of them first (see loadingAttrs in images.ts).
+const pictureKinds = new Set(["image", "slideshow", "gallery"]);
+const firstPicture = index === 0 ? elements.find((el) => pictureKinds.has(kind(el))) : undefined;
+const priority = (el: any) => (index !== 0 || !pictureKinds.has(kind(el)) ? undefined : el === firstPicture ? "high" : "eager");
+
 const columns: any[][] = [[]];
 for (const el of elements) {
   if (kind(el) === "column") columns.push([]);
@@ -63,7 +69,7 @@ const wrapProps = card ? { class: "easy-card" } : {};
     <div class="easy-columns">
       {columns.map((col) => (
         <div class="easy-column">
-          {col.map((el) => <Element el={el} kind={kind(el)} phoneDial={phoneDial} links={links} lang={lang} alternates={alternates} posts={posts} />)}
+          {col.map((el) => <Element el={el} kind={kind(el)} priority={priority(el)} phoneDial={phoneDial} links={links} lang={lang} alternates={alternates} posts={posts} />)}
         </div>
       ))}
     </div>

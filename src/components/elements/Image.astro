@@ -7,9 +7,9 @@
 import { tinaField } from "@tinacms/astro/tina-field";
 import { effects } from "../effects";
 import { localHref, tr } from "../../i18n";
-import { imgAttrs } from "../../images";
+import { imgAttrs, loadingAttrs, type Priority } from "../../images";
 
-const { el, lang } = Astro.props as { el: any; lang?: string };
+const { el, lang, priority } = Astro.props as { el: any; lang?: string; priority?: Priority };
 const frame = el.frame || "none";
 const height = el.height || "auto";
 const a = el.appearance ?? {};
@@ -56,8 +56,7 @@ const Wrap = el.link ? "a" : "div";
       <img
         {...imgAttrs(el.src, a.edge ? "100vw" : "(max-width: 736px) 100vw, 50vw", Astro.isPrerendered)}
         alt={tr(el, "alt", lang) ?? ""}
-        loading="lazy"
-        decoding="async"
+        {...loadingAttrs(priority)}
         draggable={el.protect ? "false" : undefined}
         oncontextmenu={el.protect ? "return false" : undefined}
       />
