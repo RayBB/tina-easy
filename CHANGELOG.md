@@ -4,6 +4,12 @@ Tina Easy was called tina-page-kit until 0.6.0. Entries before 0.6.0 use the old
 
 Versions follow [semantic versioning](https://semver.org). Field names in the schema are stored in sites' content, so renaming or removing one is a breaking (major) change.
 
+## 0.10.0 (2026-12-05)
+
+### Added
+
+- **🗺 Map** element (`map`): an interactive map (MapLibre with OpenFreeMap's free tiles; Colourful, Light or Dark) with a centre and zoom, an optional circle around the centre in miles or kilometres (theme accent or its own colour, dashed or solid), and named places with dots. The map library loads only when the map comes near the screen; the page scrolls past it (two fingers or Ctrl/⌘+scroll move the map); on small screens it zooms out so the circle fits. First version.
+
 ## 0.9.0 (2026-12-05)
 
 ### Added

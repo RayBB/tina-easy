@@ -49,7 +49,7 @@ The screenshots show a made-up pottery studio, with drawings made for the demo.
 ## What's in the box
 
 - **Sections**: 1–4 column layouts, alignment, spacing, a line above, reverse on phones, a link name, their own background, Band (edge to edge) or Card style, and Narrower. Seven starters.
-- **Elements**: Text (six named styles), Image (with an Appearance panel for fine-tuning one image), Buttons (link, call, text or WhatsApp), List, Divider, Contact icons, Gallery, Slideshow, Video (YouTube, Vimeo), Embed (a web page or pasted code), Post list (this blog or any RSS feed). Every element has “Show on” (all, desktop, phones, hidden) and scroll-in animations. Sites can add their own.
+- **Elements**: Text (six named styles), Image (with an Appearance panel for fine-tuning one image), Buttons (link, call, text or WhatsApp), List, Divider, Contact icons, Gallery, Slideshow, Map (an interactive map with a circle, e.g. the area served, and named places), Video (YouTube, Vimeo), Embed (a web page or pasted code), Post list (this blog or any RSS feed). Every element has “Show on” (all, desktop, phones, hidden) and scroll-in animations. Sites can add their own.
 - **Theme**: colours, fonts, text styles, buttons, image frames, cards, contact icons, layout, and a page background (colour, gradient or photo, plus a pattern).
 - **Site settings**: name and icon, header menu (sticky or not), footer links and text, contact links, languages, blog, browser colour, visitor statistics (GoatCounter, Google Analytics).
 - **Pages and posts**: “Search & sharing” (title, description, social image) and “Hide from search engines”.
@@ -124,6 +124,10 @@ On Cloudflare Workers, also set the adapter's `prerenderEnvironment: "node"`, so
 ## Pictures load without the page jumping
 
 Every built page gives its pictures their width and height (read from the files in `public/` during `astro build`), so the browser keeps their space before they arrive. Pictures in a page's first section load straight away, the first of them with high priority, because it is usually the biggest thing on screen as the page opens (Google's Largest Contentful Paint). Pictures further down still wait until the visitor scrolls near them.
+
+## Maps
+
+The **🗺 Map** element shows an interactive map: [MapLibre](https://maplibre.org) with [OpenFreeMap](https://openfreemap.org)'s tiles, which are free, need no key and set no cookies. Editors give the centre as latitude, longitude (copied from Google Maps), a zoom, an optional circle (miles or kilometres) and places to mark. The map library loads from unpkg only when a map comes near the screen. Visitors scroll past it as usual; two fingers on phones, or Ctrl/⌘ and the scroll wheel, move the map. Search engines can't read a map, so keep the places in the page's text too.
 
 ## Business details for search engines
 

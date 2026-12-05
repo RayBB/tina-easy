@@ -4,6 +4,7 @@ import { alignOptions, animationField, background, color, onOff, plainText, posi
 import { contactKinds, contactLinksField } from "./settings";
 import { buttonAction } from "../components/contact";
 import { embedEl, galleryEl, slideshowEl, videoEl } from "./media";
+import { mapEl } from "./map";
 
 /* ------------------------------------------------------------------ */
 /* Elements: the small pieces inside a section                         */
@@ -288,7 +289,7 @@ const columnBreakEl: Template = {
 };
 
 /** The built-in elements, in menu order. "⇥ Next column" always stays last. */
-export const builtInElements: Template[] = [textEl, imageEl, galleryEl, slideshowEl, videoEl, buttonsEl, listEl, dividerEl, contactEl, postsEl, embedEl];
+export const builtInElements: Template[] = [textEl, imageEl, galleryEl, slideshowEl, videoEl, mapEl, buttonsEl, listEl, dividerEl, contactEl, postsEl, embedEl];
 export const columnBreakElement = columnBreakEl;
 
 /* ------------------------------------------------------------------ */

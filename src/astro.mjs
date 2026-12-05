@@ -42,6 +42,7 @@ const builtIn = {
   embed: "Embed",
   gallery: "Gallery",
   slideshow: "Slideshow",
+  map: "Map",
 };
 
 /**

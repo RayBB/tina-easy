@@ -1,0 +1,165 @@
+---
+/**
+ * 🗺 Map element: MapLibre GL with OpenFreeMap's vector tiles (free, no key,
+ * no cookies), an optional circle around the centre and named places.
+ *
+ * The map library (about 250 KB) loads from unpkg only when the map comes near
+ * the screen, so it never slows the top of the page. Search engines can't read
+ * a map: keep the places in the page's text too.
+ */
+import { tinaField } from "@tinacms/astro/tina-field";
+import { effects } from "../effects";
+
+const { el } = Astro.props as { el: any };
+const has = (v: unknown) => v !== null && v !== undefined && v !== "";
+
+/** "29.05, -82.35" (latitude, longitude, as Google Maps copies them) → [lng, lat] for MapLibre. */
+const point = (s: unknown): [number, number] | null => {
+  const m = String(s ?? "").match(/(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)/);
+  if (!m) return null;
+  const lat = Number(m[1]);
+  const lng = Number(m[2]);
+  return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? [lng, lat] : null;
+};
+
+const center = point(el.center);
+const places = (el.places ?? []).filter(Boolean).flatMap((p: any) => {
+  const at = point(p.location);
+  return at && p.name ? [{ name: String(p.name), at }] : [];
+});
+const km = has(el.circleRadius) ? Number(el.circleRadius) * (el.radiusUnit === "km" ? 1 : 1.609344) : 0;
+const style = ["bright", "positron", "dark"].includes(el.mapStyle) ? el.mapStyle : "bright";
+const config = {
+  style,
+  center,
+  zoom: has(el.zoom) ? Number(el.zoom) : 8,
+  km,
+  color: el.circleColor || "",
+  dashed: el.dashed !== false,
+  places,
+};
+const height = has(el.mapHeight) ? Number(el.mapHeight) : 24;
+const fx = effects(el);
+const classes = ["easy-el", "easy-map", el.rounded && "easy-map--rounded", ...fx.classes];
+---
+<div class:list={classes} style={[`--map-h: ${height}rem`, ...fx.style].join("; ")} data-tina-field={tinaField(el)}>
+  {center ? (
+    <div class="easy-map__canvas" role="region" aria-label={el.alt || "Map"} data-map={JSON.stringify(config)}></div>
+  ) : (
+    <div class="easy-map__empty">🗺 Add the map's centre (latitude, longitude)</div>
+  )}
+</div>
+<script is:inline>
+  // Maps: MapLibre loads once, when the first map comes near the screen. Each map is drawn once;
+  // maps that appear later (the editor re-rendering the page) are picked up too.
+  (() => {
+    if (window.easyMaps) return;
+    window.easyMaps = true;
+    const base = "https://unpkg.com/maplibre-gl@5.24.1/dist/";
+    let library;
+    const load = () =>
+      (library ??= new Promise((done, fail) => {
+        const css = Object.assign(document.createElement("link"), {
+          rel: "stylesheet",
+          href: base + "maplibre-gl.css",
+          integrity: "sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK",
+          crossOrigin: "anonymous",
+        });
+        const js = Object.assign(document.createElement("script"), {
+          src: base + "maplibre-gl.js",
+          integrity: "sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL",
+          crossOrigin: "anonymous",
+        });
+        js.onload = () => done(window.maplibregl);
+        js.onerror = fail;
+        document.head.append(css, js);
+      }));
+
+    /** A circle of `km` around [lng, lat] as a GeoJSON polygon. */
+    const circle = ([lng, lat], km, steps = 128) => {
+      const d = km / 6371, p1 = (lat * Math.PI) / 180, l1 = (lng * Math.PI) / 180, ring = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = (2 * Math.PI * i) / steps;
+        const p2 = Math.asin(Math.sin(p1) * Math.cos(d) + Math.cos(p1) * Math.sin(d) * Math.cos(t));
+        const l2 = l1 + Math.atan2(Math.sin(t) * Math.sin(d) * Math.cos(p1), Math.cos(d) - Math.sin(p1) * Math.sin(p2));
+        ring.push([(l2 * 180) / Math.PI, (p2 * 180) / Math.PI]);
+      }
+      return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [ring] } };
+    };
+
+    const draw = async (box) => {
+      const c = JSON.parse(box.dataset.map);
+      const gl = await load();
+      const area = c.km > 0 ? circle(c.center, c.km) : null;
+      const map = new gl.Map({
+        container: box,
+        style: "https://tiles.openfreemap.org/styles/" + c.style,
+        center: c.center,
+        zoom: c.zoom,
+        cooperativeGestures: true, // pages scroll past the map; two fingers / Ctrl+scroll move it
+        attributionControl: { compact: true },
+        dragRotate: false,
+        pitchWithRotate: false,
+        touchPitch: false,
+      });
+      map.touchZoomRotate.disableRotation();
+      map.addControl(new gl.NavigationControl({ showCompass: false }), "top-right");
+      // Never cut the circle off: zoom out if it wouldn't fit (small screens).
+      if (area) {
+        const lngs = area.geometry.coordinates[0].map((p) => p[0]);
+        const lats = area.geometry.coordinates[0].map((p) => p[1]);
+        const fit = map.cameraForBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: 16 });
+        if (fit && fit.zoom < c.zoom) map.jumpTo({ zoom: fit.zoom });
+      }
+      const accent = getComputedStyle(box).getPropertyValue("--easy-accent").trim();
+      const ink = c.style === "dark" ? ["#fff", "#111"] : ["#171a1c", "#fff"];
+      map.on("load", () => {
+        // The credits start folded behind their ⓘ button, so they don't cover a small map.
+        box.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+        // The basemap names some of the places too: leave the naming to ours.
+        if (c.places.length) {
+          const names = ["literal", c.places.map((p) => p.name)];
+          for (const layer of map.getStyle().layers) {
+            if (layer["source-layer"] !== "place" || layer.type !== "symbol") continue;
+            const own = ["!", ["in", ["get", "name"], names]];
+            map.setFilter(layer.id, layer.filter ? ["all", layer.filter, own] : own);
+          }
+        }
+        if (area) {
+          const color = c.color || accent || "#e0241b";
+          map.addSource("easy-area", { type: "geojson", data: area });
+          map.addLayer({ id: "easy-area-fill", type: "fill", source: "easy-area", paint: { "fill-color": color, "fill-opacity": 0.1 } });
+          map.addLayer({
+            id: "easy-area-line", type: "line", source: "easy-area",
+            paint: { "line-color": color, "line-width": 3, ...(c.dashed ? { "line-dasharray": [2.5, 1.5] } : {}) },
+          });
+        }
+        if (c.places.length) {
+          map.addSource("easy-places", {
+            type: "geojson",
+            data: { type: "FeatureCollection", features: c.places.map((p, i) => ({ type: "Feature", properties: { name: p.name, rank: i }, geometry: { type: "Point", coordinates: p.at } })) },
+          });
+          map.addLayer({ id: "easy-places-dot", type: "circle", source: "easy-places", paint: { "circle-radius": 4, "circle-color": ink[0], "circle-stroke-color": ink[1], "circle-stroke-width": 1.5 } });
+          map.addLayer({
+            id: "easy-places-name", type: "symbol", source: "easy-places",
+            // Where names would overlap, the one higher in the list wins.
+            layout: { "symbol-sort-key": ["get", "rank"], "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-variable-anchor": ["top", "bottom", "right", "left"], "text-radial-offset": 0.7, "text-justify": "auto" },
+            paint: { "text-color": ink[0], "text-halo-color": ink[1], "text-halo-width": 1.5 },
+          });
+        }
+      });
+    };
+
+    const near = "IntersectionObserver" in window
+      ? new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { near.unobserve(e.target); draw(e.target); } }), { rootMargin: "400px" })
+      : null;
+    const watch = () => document.querySelectorAll(".easy-map__canvas:not([data-easy-wired])").forEach((box) => {
+      box.dataset.easyWired = "1";
+      near ? near.observe(box) : draw(box);
+    });
+    let queued = false;
+    const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; watch(); }); } };
+    document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", watch) : watch();
+    new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true });
+  })();
+</script>

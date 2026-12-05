@@ -606,6 +606,17 @@ a.easy-lang-switch__pill:hover .easy-lang-switch__opt:not(.is-current) { backgro
 .easy-prose hr { border: 0; border-top: 1px solid var(--easy-line); margin: 2.5em 0; }
 .easy-header-island { display: contents; }
 
+/* ---------- Map ---------- */
+
+.easy-map { width: 100%; }
+.easy-map__canvas, .easy-map__empty { width: 100%; height: var(--map-h, 24rem); background: var(--easy-line); }
+.easy-map--rounded .easy-map__canvas, .easy-map--rounded .easy-map__empty { border-radius: var(--easy-frame-radius); overflow: hidden; }
+.easy-map__empty { display: grid; place-items: center; padding: 1rem; text-align: center; color: var(--easy-muted); border: 1px dashed var(--easy-muted); }
+@media (max-width: 736px) {
+  /* Phones: no taller than it is wide, so the page stays easy to scroll past. */
+  .easy-map__canvas, .easy-map__empty { height: min(var(--map-h, 24rem), 100vw); }
+}
+
 /* ---------- Media: Video, Embed, Gallery, Slideshow ---------- */
 
 /*
