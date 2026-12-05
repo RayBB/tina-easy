@@ -4,6 +4,12 @@ Tina Easy was called tina-page-kit until 0.6.0. Entries before 0.6.0 use the old
 
 Versions follow [semantic versioning](https://semver.org). Field names in the schema are stored in sites' content, so renaming or removing one is a breaking (major) change.
 
+## 0.7.1 (2026-12-05)
+
+### Fixed
+
+- With `images: "cloudflare"`, a picture falls back to the uploaded file when resizing isn't available (a `*.workers.dev` address, Transformations off) instead of showing as broken.
+
 ## 0.7.0 (2026-12-05)
 
 ### Added

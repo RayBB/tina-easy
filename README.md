@@ -63,7 +63,7 @@ Young and used on a few small sites. The version is below 1.0: content stays com
 Tina Easy isn't on npm yet. Depend on it through git:
 
 ```json
-"dependencies": { "tina-easy": "github:RayBB/tina-easy#v0.7.0" }
+"dependencies": { "tina-easy": "github:RayBB/tina-easy#v0.7.1" }
 ```
 
 Peer dependencies: `astro` 6, `@tinacms/astro` 0.8+, `tinacms` 3.15+, `react` (admin build only). Live editing needs an Astro adapter for the one on-demand route (the Node adapter works locally).
@@ -117,7 +117,7 @@ When building several sites on one machine while another site's `tinacms dev` is
 
 Set `images: "cloudflare"` and pictures go through [Cloudflare's image resizing](https://developers.cloudflare.com/images/transform-images/): each picture comes in a few widths, the browser picks the one that fits the screen, and browsers that take AVIF or WebP get those. Editors upload pictures as usual.
 
-It needs the site on its own domain on Cloudflare, with **Images → Transformations** turned on for that domain (the free plan includes 5,000 different resized pictures a month). It does nothing in `astro dev` or the editor's live previews, and leaves SVG and GIF files and pictures from other sites alone. It doesn't work on a `*.workers.dev` address, so leave it off until the site has its domain.
+It needs the site on its own domain on Cloudflare, with **Images → Transformations** turned on for that domain (the free plan includes 5,000 different resized pictures a month). It does nothing in `astro dev` or the editor's live previews, and leaves SVG and GIF files and pictures from other sites alone. Resizing doesn't work on a `*.workers.dev` address; there, and wherever it isn't turned on, pictures fall back to the uploaded files.
 
 On Cloudflare Workers, also set the adapter's `prerenderEnvironment: "node"`, so built pages use the site's own picture addresses (`/uploads/…`) and the content of the commit being built.
 

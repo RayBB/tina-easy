@@ -41,7 +41,17 @@ export interface ImgAttrs {
   sizes?: string;
   /** The biggest version, for the gallery's photo viewer. */
   "data-full"?: string;
+  /** The picture as uploaded, for the fallback below. */
+  "data-orig"?: string;
+  onerror?: string;
 }
+
+/**
+ * Where resizing isn't available (a *.workers.dev address, Transformations
+ * off), /cdn-cgi/image/… answers 404: fall back to the picture as uploaded.
+ */
+const FALLBACK =
+  "this.onerror=null;this.removeAttribute('srcset');this.removeAttribute('sizes');this.removeAttribute('data-full');this.src=this.dataset.orig";
 
 /**
  * Attributes for an <img>: spread them onto the tag.
@@ -58,5 +68,7 @@ export function imgAttrs(src: string, sizes: string, prerendered: boolean): ImgA
     srcset: WIDTHS.map((w) => `${resized(src, w)} ${w}w`).join(", "),
     sizes,
     "data-full": resized(src, WIDTHS[WIDTHS.length - 1]),
+    "data-orig": src,
+    onerror: FALLBACK,
   };
 }
